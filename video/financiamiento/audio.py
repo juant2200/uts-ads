@@ -72,7 +72,7 @@ RIFF = {0: 0, 3: 0, 4: 1, 6: 2, 8: 1, 11: 0, 12: 2, 14: 1}
 def gancho(a, b, g=1.0):
     for k in range(round((b - a) / .125)):
         t = a + k * .125; s = round(t / .125) % 16; r, ms = A(t)
-        if s in (0, 3, 6, 8, 11, 14): put(sub, b808(r + (12 if s in (6, 14) else 0), .34 if s in (0, 8) else .30), t, .60 * g)
+        if s in (0, 3, 6, 8, 11, 14): put(sub, b808(r + (12 if s in (6, 14) else 0), .34 if s in (0, 8) else .30), t, .44 * g)
         if s in RIFF: put(mel, lead(ms[RIFF[s]] + 12), t, .25 * g, -.15); put(mel, lead(ms[RIFF[s]] + 24, .10), t, .07 * g, .3)
         if s in (3, 6, 11, 14): put(mel, acorde(ms, .16, 900, 8000), t, .22 * g)
         if s in (2, 5, 10, 13, 15): put(mel, voz(ms[(s * 3) % 3] + (12 if s != 13 else 7), .13, s % 2), t, .36 * g, .45 * (-1) ** s)
