@@ -4,19 +4,18 @@
 
 - Cuota, número de cuotas, teléfono y fechas: `film.py`, bloque "Textos y datos editables".
 - Tomas, titulares y cortes: `anuncio.py`. Artes: `artes.py`. Música: `audio.py`.
-- Equipos 3D: `escena3d.py`. Pantallas con fotos: `pantallas.py`.
+- Equipos 3D animados: `equipos3d.py`. Wallpapers y luz de estudio: `fondos.py`.
 
 Cambiar textos o montos no exige repetir el 3D si se conserva la carpeta de cuadros (no se guarda en git).
 
 ```bash
 pip install -r requirements.txt
-mkdir -p texturas cuadros && python pantallas.py texturas
 ./cuadros3d.sh "$PWD/texturas" "$PWD/cuadros"   # 3D: unos 30 min con 4 núcleos
 ./render.sh out
 ```
 
 ## Créditos
-- Fotos, CC0 (paquete `budgie-wallpapers` de Ubuntu): playa, Jacob Vlijm; bombillos, Kari Shea; bosque, Monika Murren; café, Matt Hoffman.
+- Wallpapers: originales, generados en `fondos.py`.
 - Equipos 3D: modelos ilustrativos propios inspirados en cada línea, sin logotipos ni fotos de los fabricantes. iPhone, iPad, MacBook, Galaxy, Samsung, Hyundai y TCL son marcas de sus dueños.
 - Música y efectos: originales, sintetizados en `audio.py`.
 - Logo: extraído del banner de United Mobile (`logo.py`).

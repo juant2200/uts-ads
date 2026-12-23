@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Renderiza los cuadros 3D (unos 30 min con 4 núcleos). Uso: cuadros3d.sh TEXTURAS SALIDA
-set -e; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"; T="$1"; O="$2"
-productos() { for e in ip18 ip17 ip16 duo s26 s25 a17 a15 buds tele tab lap; do "$PY" escena3d.py $e "$T" "$O" 0 --spp 40; done; "$PY" escena3d.py frontal "$T" "$O" 0 --spp 48 --res 125; }
-tomas() { "$PY" escena3d.py lente "$T" "$O" $(seq 0 29) --spp 20 --res 70; "$PY" escena3d.py giro "$T" "$O" $(seq 0 38) $(seq 42 4 62) --spp 20 --res 75; "$PY" escena3d.py canto "$T" "$O" $(seq 0 29) --spp 20 --res 70; }
-productos & a=$!; tomas & b=$!; wait $a; wait $b
+# Regenera los cuadros 3D animados.  Uso: PYTHON=... ./cuadros3d.sh TEXTURAS CUADROS   (salta los que ya existen)
+set -uo pipefail
+cd "$(dirname "$0")"; T="${1:-texturas}"; K="${2:-cuadros}"; PY="${PYTHON:-python3}"; mkdir -p "$T" "$K"
+[ -f "$T/portal.png" ] || "$PY" fondos.py "$T"
+e() { "$PY" equipos3d.py "$1" "$T" "$K" 0 "$2" --res "${3:-64}" --spp "${4:-8}"; }
+( e macros 59 70; e iphones 59; e buds 29; e tv 29 ) & ( e giro 59; e duo 44; e galaxy 44; e galaxya 29; e mac 44 ) & wait
