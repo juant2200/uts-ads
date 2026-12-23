@@ -1,4 +1,4 @@
-"""Música electrónica original (future house, 120 bpm) y efectos, sintetizados con NumPy.  Uso: audio.py salida.wav"""
+"""Dembow original (120 bpm) y efectos, sintetizados con NumPy.  Uso: audio.py salida.wav"""
 import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -42,34 +42,49 @@ def golpe(): t = T(1.6); return np.tanh(1.8 * np.sin(2*np.pi*(38*t + 14*(1 - np.
 def fuera(d=.36): t = T(d); u = t / d; n = rng.normal(size=len(t)); return (filt(n, [500, 3500], "band") + .6 * filt(n, [3500, 11000], "band") * u) * np.where(u < .55, (u / .55) ** 2, ((1 - u) / .45) ** 1.5)
 def click(f=2100): t = T(.05); return np.sin(2*np.pi*f*t) * np.exp(-t*120) + .3 * hat(.05)[:len(t)]
 
-# Fm9 – Db – Ab – Eb, un acorde por segundo
-ACO = [(29, [56, 60, 63, 67]), (37, [56, 60, 65, 68]), (32, [55, 60, 63, 68]), (39, [55, 58, 63, 70])]
-A = lambda t: ACO[int(t + 1e-6) % 4]
+def caja(f=235):
+    """Redoblante seco y agudo del dembow."""
+    t = T(.17); return np.tanh(2.4 * (.8 * np.sin(2*np.pi*(f*t + 3.2*(1 - np.exp(-t*60)))) * np.exp(-t*30) + .75 * filt(rng.normal(size=len(t)), [1500, 9500], "band") * np.exp(-t*24)))
+def timbal(f): t = T(.22); return np.sin(2*np.pi*(f*t + 2.5*(1 - np.exp(-t*45)))) * np.exp(-t*17) + .18 * filt(rng.normal(size=len(t)), 3000, "high") * np.exp(-t*90)
+def guira(d=.07): t = T(d); return filt(rng.normal(size=len(t)), [5200, 14000], "band") * np.minimum(1, t / .012) * np.exp(-t / d * 3) * (1 + .5 * np.sign(np.sin(2*np.pi*115*t)))
+def b808(m, d):
+    t = T(d); f = hz(m); return np.tanh(2.3 * np.sin(2*np.pi*(f*t + 1.6*(1 - np.exp(-t*38))))) * np.minimum(1, t / .003) * np.minimum(1, (d - t) / .03) * np.exp(-t * 1.6)
+def lead(m, d=.13):
+    """Sinte corto y nasal para el gancho."""
+    t = T(d); f = hz(m); x = np.sign(np.sin(2*np.pi*f*t)) * .5 + .5 * sierra(f * 1.006, t); return filt(x, [350, 5200], "band") * np.minimum(1, t / .003) * np.minimum(1, (d - t) / .03) * np.exp(-t * 5)
+
+# Fa menor: Fm – Db – Eb – C, un compás (2 s) cada uno
+ACO = [(29, [60, 65, 68]), (25, [61, 65, 68]), (27, [58, 63, 67]), (24, [60, 64, 67])]
+A = lambda t: ACO[int(t / 2 + 1e-6) % 4]
 bombos = []
-def ritmo(a, b, pleno=True, hats=True):
+def ritmo(a, b, hats=True):
+    """Dembow: bombo a negras y caja en 3-3-2 (pasos 3, 6, 11 y 14 de 16)."""
     for k in range(round((b - a) / .125)):
-        t = a + k * .125; s = k % 8
+        t = a + k * .125; s = round(t / .125) % 16
         if s % 4 == 0: put(bat, bombo(), t, .95); bombos.append(t)
-        if s == 4: put(bat, palma(), t, .62); put(bat, palma(), t + .012, .25, .6)
+        if s in (3, 6, 11, 14): put(bat, caja(), t, .60); put(bat, palma(), t, .26, .2)
         if hats:
-            put(bat, hat(.12 if s % 4 == 2 else .035), t, .34 if s % 4 == 2 else (.16 if s % 2 else .10), .25 * (-1) ** k)
-            if k % 16 in (13, 15): [put(bat, hat(.03), t + j * .0417, .13, -.4) for j in range(3)]
-def gancho(a, b, g=1.0, alto=0):
+            put(bat, guira(.10 if s % 4 == 2 else .055), t, .24 if s % 4 == 2 else .13, .35)
+            if s % 2: put(bat, hat(.03), t, .10, -.4)
+            if s in (7, 10): put(bat, timbal(330 if s == 7 else 247), t, .20, -.45)
+        if s == 0 and round(t / 2) % 2 and t + 2 <= b: [put(bat, timbal(f), t + 1.5 + q * .0625, .26, p) for q, f, p in ((0, 392, -.5), (1, 392, -.3), (2, 330, 0), (4, 294, .3), (5, 294, .4), (6, 220, .5))]
+RIFF = {0: 0, 3: 0, 4: 1, 6: 2, 8: 1, 11: 0, 12: 2, 14: 1}
+def gancho(a, b, g=1.0):
     for k in range(round((b - a) / .125)):
-        t = a + k * .125; s = k % 16; r, ms = A(t)
-        if s in (0, 3, 6, 8, 11, 14): put(mel, acorde([m + alto for m in ms], .26 if s % 8 else .40, 700, 9500), t, .30 * g)
-        if s in (2, 3, 5, 7, 10, 11, 13, 15): put(sub, bajo(r + (12 if s in (7, 15) else 0), .115), t, .44 * g)
-        if s in (1, 4, 9, 10, 12): put(mel, voz(ms[(s * 3) % 4] + 12, .16, s % 2), t, .30 * g, .5 * (-1) ** k)
-        put(mel, pluck(ms[(k * 3) % 4] + 12 + 12 * (k % 5 == 0)), t, .085 * g, .6 * np.sin(k))
+        t = a + k * .125; s = round(t / .125) % 16; r, ms = A(t)
+        if s in (0, 3, 6, 8, 11, 14): put(sub, b808(r + (12 if s in (6, 14) else 0), .34 if s in (0, 8) else .30), t, .60 * g)
+        if s in RIFF: put(mel, lead(ms[RIFF[s]] + 12), t, .25 * g, -.15); put(mel, lead(ms[RIFF[s]] + 24, .10), t, .07 * g, .3)
+        if s in (3, 6, 11, 14): put(mel, acorde(ms, .16, 900, 8000), t, .22 * g)
+        if s in (2, 5, 10, 13, 15): put(mel, voz(ms[(s * 3) % 3] + (12 if s != 13 else 7), .13, s % 2), t, .36 * g, .45 * (-1) ** s)
 # 0–4 s: golpes secos con cada plano macro, luego subida
 for k, m in enumerate((56, 60, 63, 68)): put(fx, golpe(), k * .5, .50); put(mel, acorde([m, m + 7, m + 12], .3, 500, 8000), k * .5, .34); put(mel, voz(m + 12, .2, k % 2), k * .5 + .25, .34, .4 * (-1) ** k)
 for k in range(16): put(bat, hat(.03), k * .125, .16, .3 * (-1) ** k)
 put(mel, acorde([53, 56, 60, 63, 67], 1.95, 300, 7500, False), 2, .22); put(fx, riser(1.85), 2.05, .30)
-for k in range(15): put(bat, palma(), 2 + (k * .25 if k < 4 else 1 + (k - 4) * .0833), .12 + .022 * k)
+for k in range(15): put(bat, caja(200 + 12 * k), 2 + (k * .25 if k < 4 else 1 + (k - 4) * .0833), .14 + .024 * k)
 # 4–13.5: primer drop
 ritmo(4, 13.5); gancho(4, 13.5)
 # 13.5–15: quiebre
-put(mel, acorde([53, 56, 60, 63, 67], 1.45, 400, 9000, False), 13.5, .24); put(fx, riser(1.4), 13.52, .32)
+put(mel, acorde([52, 55, 60, 64, 67], 1.45, 400, 9000, False), 13.5, .24); put(fx, riser(1.4), 13.52, .32)
 for k in range(6): put(mel, voz(68 + (0, 3, 7, 12, 15, 19)[k], .14, k % 2), 13.75 + k * .1667, .30, .5 * (-1) ** k)
 # 15–20: precio y cuotas; el arpegio sube con cada pago
 ritmo(15, 19.75); gancho(15, 19.75, .82)
@@ -77,9 +92,9 @@ PAGOS = [17.0, 17.375, 17.625, 17.875, 18.0, 18.25, 18.375, 18.5, 18.75, 18.875,
 for k, t in enumerate(PAGOS): put(fx, pluck((68, 70, 72, 75, 77, 80, 82, 84, 87, 89, 92, 96)[k], .5), t, .26, .3 * (-1) ** k); put(fx, click(), t, .16)
 put(fx, riser(.9), 19.1, .26)
 # 20–22: medio tiempo, 0 %
-put(mel, acorde([49, 56, 60, 65, 68], 1.95, 9000, 900, False), 20, .30); [put(sub, bajo(25 + 12, .45), 20 + x, .5) for x in (0, .75)]
+put(mel, acorde([49, 56, 60, 65, 68], 1.95, 9000, 900, False), 20, .30); [put(sub, b808(25 + 12, .45), 20 + x, .5) for x in (0, .75)]
 for t in (20, 20.75): put(bat, bombo(), t, 1); bombos.append(t)
-put(bat, palma(), 21, .8); put(fx, riser(.95), 21.03, .32)
+[put(bat, caja(), 20 + x, .55) for x in (.375, 1.0, 1.375)]; put(fx, riser(.95), 21.03, .32)
 for k in range(12): put(bat, hat(.03), 20.5 + k * .125, .14 + .01 * k, .3 * (-1) ** k)
 # 22–28: último drop y cierre
 ritmo(22, 28); gancho(22, 28, 1.05); ritmo(28, 29, hats=False)
@@ -90,13 +105,13 @@ for t in (2, 4, 6, 7.5, 9, 10, 11.5, 12.5, 13.5, 15, 17, 20, 22, 25): put(fx, fu
 for t in (4.35, 4.42, 4.49, 7.85, 7.92, 9.3, 9.37, 13.55, 13.62, 13.69, 13.76, 13.83, 13.9, 15.7, 15.8, 26): put(fx, click(2500), t, .13)
 
 # bombeo (sidechain), reverberación y eco
-duck = np.ones(L); t = T(.40); c = 1 - .80 * np.exp(-t * 9) * np.minimum(1, (.40 - t) / .05)
+duck = np.ones(L); t = T(.40); c = 1 - .50 * np.exp(-t * 13) * np.minimum(1, (.40 - t) / .05)
 for k in bombos: i = int(k * SR); duck[i:i + len(c)] = np.minimum(duck[i:i + len(c)], c)
 mel *= duck[:, None]; sub *= (duck ** 1.4)[:, None]
 n = T(1.3); ir = np.stack([filt(rng.normal(size=len(n)), [350, 7000], "band") * np.exp(-n * 5.5) for _ in range(2)], 1); ir /= np.sqrt((ir ** 2).sum(0))
-rev = np.stack([fftconvolve((mel + .5 * fx)[:, c], ir[:, c])[:L] for c in (0, 1)], 1); eco = np.zeros((L, 2)); q = int(.375 * SR); eco[q:] = mel[:-q, ::-1] * .20
+rev = np.stack([fftconvolve((mel + .5 * fx)[:, c], ir[:, c])[:L] for c in (0, 1)], 1); eco = np.zeros((L, 2)); q = int(.375 * SR); eco[q:] = mel[:-q, ::-1] * .12
 mel = np.stack([filt(mel[:, c], 130, "high") for c in (0, 1)], 1)
 sub = np.repeat(filt(sub.mean(1), 32, "high")[:, None], 2, 1)
-x = bat * .86 + mel + sub * .92 + fx + rev * .17 * duck[:, None] + eco * duck[:, None]
+x = bat * .86 + mel + sub * .92 + fx + rev * .11 * duck[:, None] + eco * duck[:, None]
 x = x[:SR * DUR]; x = np.tanh(x * 1.25 / np.percentile(abs(x), 99.7)) ; x[-int(.45 * SR):] *= np.linspace(1, 0, int(.45 * SR))[:, None] ** 1.5; x *= .84 / abs(x).max()
 with wave.open(sys.argv[1], "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
