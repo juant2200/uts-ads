@@ -88,7 +88,7 @@ def fondo(c, claro):
 
 # ---- Tomas (los cortes caen en el pulso) -----------------------------------------
 def t_canto(c, t, i):
-    c.clear(sk.ColorBLACK); pinta(c, "canto", i, z=1.0); golpe(c, "Estrena.", 1440, 236, t, -.3, 1)
+    c.clear(sk.ColorBLACK); pinta(c, "canto", i); velo(c, W, HH, 0, .72, .56, .72); velo(c, W, HH, .72, .72, .72, 1); golpe(c, "Estrena.", 1440, 236, t, -.3, 1)
 def t_lente(c, t, i):
     c.clear(sk.ColorBLACK); pinta(c, "lente", i, y=1010); golpe(c, "Celular.", 1440, 236, t, 1, 2)
 LENTE = (715, 926)                          # centro del lente principal en el último cuadro de "lente"
