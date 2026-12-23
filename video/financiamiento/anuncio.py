@@ -100,17 +100,36 @@ def t_zoom(c, t, i):
     c.save(); m = sk.Path(); m.addCircle(cx, cy, rad); c.clipPath(m, True)
     q = 1.0 + .55 * (1 - arrive(t, .1, 1.2)) + .05 * phase(t, .6, 2); c.translate(540, 960); c.scale(q, q); c.translate(-540, -960); foto(c, "beach", W, HH, .40, .5); c.restore()
     velo(c, W, HH, .55 * phase(t, .5, .8), 0, 0, .45); golpe(c, "Tu mundo,", 420, 178, t, .62, 1.9); golpe(c, "más cerca.", 600, 178, t, 1.0, 1.9)
+@lru_cache(16)
+def base(e):
+    """Borde inferior visible del equipo (0-1) y su color medio, para el reflejo y el resplandor."""
+    A = clave(e, 0); m = A[..., 3] > 200; return np.where(m.any(1))[0][-1] / A.shape[0], tuple(int(v) for v in A[..., :3][m].mean(0))
+def equipo(c, e, x, y, z, claro, luz):
+    """Equipo con resplandor, reflejo en el piso y un barrido de luz que solo toca su superficie."""
+    b, color = base(e); caja = sk.Rect.MakeXYWH(x - 540 * z, y - 960 * z, W * z, HH * z); piso = y + (b - .5) * HH * z
+    if not claro:
+        k = max(color) or 1; g = tuple(min(255, int(v * 190 / k)) for v in color); p = sk.Paint()
+        p.setShader(sk.GradientShader.MakeRadial((x, y), 620 * z, [sk.Color(*g, 74), sk.Color(*g, 0)])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+    alto = 250 * z + 60; c.saveLayer(sk.Rect.MakeXYWH(caja.left(), piso - 40, caja.width(), alto + 40), None)
+    c.save(); c.translate(0, 2 * piso + 6); c.scale(1, -1); c.drawImageRect(cuadro(e, 0), caja, SO, paint(NEGRO, .34 if not claro else .20)); c.restore()
+    p = sk.Paint(BlendMode=sk.BlendMode.kDstIn); p.setShader(sk.GradientShader.MakeLinear([(0, piso), (0, piso + alto)], [sk.Color(0, 0, 0, 255), sk.Color(0, 0, 0, 0)])); c.drawPaint(p); c.restore()
+    c.saveLayer(None, None); pinta(c, e, x=x, y=y, z=z)
+    if 0 < luz < 1:
+        q = x + mix(-900, 900, luz) * z; p = sk.Paint(BlendMode=sk.BlendMode.kSrcATop); o = 255 if claro else 200
+        p.setShader(sk.GradientShader.MakeLinear([(q - 130 * z, y - 50 * z), (q + 130 * z, y + 50 * z)], [sk.Color(255, 255, 255, 0), sk.Color(255, 255, 255, o // 3), sk.Color(255, 255, 255, 0)])); c.drawPaint(p)
+    c.restore()
+SALIDA = 99.0                                # fin de la toma actual, en su propio reloj
 def lote(c, t, a, titulo, sub, items, y=1080, z=1.0, claro=False, y0=390, size=176, ps=50, ly=1505):
     """Un grupo de equipos entra en cascada, cada uno con su nombre debajo."""
     fondo(c, claro); m = 1 + .05 * phase(t, a, a + 2); n = len(items)
     for k in sorted(range(n), key=lambda k: -abs(k - (n - 1) / 2) if n > 1 else 0):
         e, nom, x, dy, zz = items[k]; p = settle(t, a + .06 * k, a + .06 * k + .5); X, Y = 540 + (x - 540) * m, y + dy
-        pinta(c, e, x=X, y=mix(Y + 1300, Y, p), z=z * zz * m, sombra=.28 if claro else 0)
+        equipo(c, e, X, mix(Y + 1300, Y, p), z * zz * m, claro, phase(t, a + .3 + .08 * k, a + 1.15 + .08 * k))
     for k, (e, nom, x, dy, zz) in enumerate(items):
-        if nom: golpe(c, nom, ly, ps, t, a + .25 + .07 * k, x=540 + (x - 540) * m, color=TINTA if claro else WHITE, z0=1.1, face="SemiBold")
-    golpe(c, titulo, y0, size, t, a + .05, color=TINTA if claro else WHITE, z0=1.25)
-    if sub: golpe(c, sub, y0 + 92, 56, t, a + .3, color=GRIS if claro else PALE, z0=1.05, face="Medium")
-def t_iphone(c, t, i): lote(c, t, 0, "iPhone", "y sus versiones", (("ip16", "16 Pro Max", 196, 0, .67), ("ip17", "17 Pro Max", 540, 0, .67), ("ip18", "18 Pro Max", 884, 0, .67)), ly=1490)
+        if nom: golpe(c, nom, ly, ps, t, a + .25 + .07 * k, SALIDA, x=540 + (x - 540) * m, color=TINTA if claro else WHITE, z0=1.1, face="SemiBold")
+    golpe(c, titulo, y0, size, t, a + .05, SALIDA, color=TINTA if claro else WHITE, z0=1.25)
+    if sub: golpe(c, sub, y0 + 92, 56, t, a + .3, SALIDA, color=GRIS if claro else PALE, z0=1.05, face="Medium")
+def t_iphone(c, t, i): lote(c, t, 0, "iPhone", "y sus versiones", (("ip16", "16 Pro Max", 196, 0, .67), ("ip17", "17 Pro Max", 540, 0, .67), ("ip18", "18 Pro Max", 884, 0, .67)), ps=46, ly=1512)
 def t_duo(c, t, i): lote(c, t, 0, "iPhone Duo", "El plegable", (("duo", "", 540, 0, 1),), y=1080, z=1.04)
 def t_galaxy(c, t, i): lote(c, t, 0, "Galaxy", "La línea Ultra", (("s25", "S25 Ultra", 295, 0, .90), ("s26", "S26 Ultra", 785, 0, .90)), ps=58, y=1060, ly=1640)
 def t_galaxya(c, t, i): lote(c, t, 0, "Galaxy A", "Los más económicos", (("a15", "A15", 295, 0, .90), ("a17", "A17", 785, 0, .90)), claro=True, ps=64, y=1060, ly=1640)
@@ -159,12 +178,16 @@ def boton(c, y, z=1.0, a=1.0):
 # (inicio en el anuncio, toma, inicio en el reloj propio de la toma)
 TOMAS = ((0, t_canto, 0), (1, t_lente, 1), (2, t_zoom, 0), (4, t_giro, 2), (6, t_iphone, 0), (7.5, t_duo, 0), (9, t_galaxy, 0), (10.5, t_galaxya, 0), (12, t_mac, 0), (13, t_buds, 0), (14, t_tele, 0),
          (15, t_precio, 4), (20, t_cero, 9), (22, t_tuyo, 12.5), (25, t_fin, 15))
+EMPUJE = {6, 7.5, 9, 10.5, 12, 13, 14, 15}      # cortes con empuje de cámara
 OSCURAS = (t_giro, t_iphone, t_duo, t_galaxy, t_cero)
 @lru_cache(2)
 def marca_mono(color): return sk.Paint(ColorFilter=sk.ColorFilters.Blend(sk.Color(*color), sk.BlendMode.kSrcIn), AntiAlias=True)
 def dibuja(c, t, i):
+    global SALIDA
     g = i / FPS; a, f, a0 = [x for x in TOMAS if x[0] <= g + 1e-6][-1]; t = max(t, a) - a + a0; film.FR = g - a + a0
-    f(c, t, i - round(a * FPS))
+    fin = next((x[0] for x in TOMAS if x[0] > a), 99); SALIDA = fin - a - .06; ahora = t - a0 + a
+    e = 1 + (.10 * (1 - arrive(ahora, a, a + .4)) if a in EMPUJE else 0) + (.16 * phase(ahora, fin - .16, fin) ** 2 if fin in EMPUJE else 0)
+    c.save(); c.translate(540, 960); c.scale(e, e); c.translate(-540, -960); f(c, t, i - round(a * FPS)); c.restore()
     if f is t_precio and film.FR >= 5.2: t_nomina(c, t, 0)
     if g >= 4 and f is not t_fin and not 5.7 <= g < 6:
         h = 250 * LOGO.height() / LOGO.width(); c.drawImageRect(LOGO, sk.Rect.MakeXYWH(415, 104, 250, h), SO, marca_mono(WHITE if f in OSCURAS else TINTA))
@@ -172,12 +195,15 @@ def samples(t):
     """Desenfoque de movimiento solo donde algo se mueve rápido."""
     return 6 if any(a - .3 <= t < a + .5 for a in (2.3, 4, 6, 7.5, 9, 10.5, 12, 13, 14, 15, 16.45, 20, 22.1, 25, 26)) else 2
 
+# grano muy fino: evita franjas en los degradados al comprimir
+GRANO = [np.repeat(np.random.default_rng(k).normal(0, 1.3, (HH, W, 1)).round().astype("i2"), 3, 2) for k in range(4)]
 _sup = None
 def scene(t, i=0):
     global _sup
     if _sup is None: _sup = sk.Surface.MakeRaster(sk.ImageInfo.Make(W, HH, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType))
     c = _sup.getCanvas(); c.save(); c.clear(sk.ColorBLACK); dibuja(c, t, i); c.restore()
-    return _sup.toarray(colorType=sk.kRGBA_8888_ColorType)[:, :, :3].copy()
+    a = _sup.toarray(colorType=sk.kRGBA_8888_ColorType)[:, :, :3]
+    return cv2.add(a, GRANO[i % 4], dtype=cv2.CV_8U)
 
 if __name__ == "__main__":                   # anuncio.py hoja.png t1 t2 ...
     from PIL import Image
