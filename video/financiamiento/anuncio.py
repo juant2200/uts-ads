@@ -1,32 +1,49 @@
-"""Anuncio realista: cuadros 3D (escena3d.py) + interfaz y textos. KEYS = carpeta de cuadros clave."""
+"""Anuncio: tomas 3D (escena3d.py) + interfaz y textos, con cortes al pulso (120 bpm). KEYS = carpeta de cuadros."""
 import json, os
 import cv2
 from film import *
 import film
 from pantallas import foto, velo, estado, F, SO
 KEYS = Path(os.environ.get("KEYS", H / "cuadros"))
-CORTE = dict(frente=4.0, cero=9.0, equipos=11.8, fin=15.0)
-PASO = dict(heroe=3, cero=4, equipos=4)
+CLARO, TINTA, GRIS, NEGRO = (245, 245, 247), (18, 22, 34), (98, 104, 118), (0, 0, 0)
+AZUL = [(0, 136, 255), (38, 92, 255), (112, 72, 246)]; HIELO = [(255, 255, 255), (150, 205, 255), (30, 134, 255)]
 
-# ---- 3D: cuadros clave + interpolación por flujo óptico -----------------------
-@lru_cache(4)
-def clave(e, k): return cv2.imread(str(next(KEYS.glob(f"{e}_{k:04d}.*"))))[:, :, ::-1]
+# ---- 3D: cuadros renderizados; los que faltan se interpolan por flujo óptico ----
+LISTA = lru_cache(9)(lambda e: sorted(int(p.stem[-4:]) for p in KEYS.glob(e + "_*.png")))
+@lru_cache(6)
+def clave(e, k): return cv2.cvtColor(cv2.imread(str(KEYS / f"{e}_{k:04d}.png"), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
 @lru_cache(2)
 def flujo(e, a, b):
-    g = [cv2.cvtColor(clave(e, k), cv2.COLOR_RGB2GRAY) for k in (a, b)]
+    g = [cv2.cvtColor(clave(e, k)[..., :3], cv2.COLOR_RGB2GRAY) for k in (a, b)]
     d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
     return d.calc(g[0], g[1], None), d.calc(g[1], g[0], None)
-GX, GY = np.meshgrid(np.arange(W, dtype="f4"), np.arange(HH, dtype="f4"))
-@lru_cache(2)
+@lru_cache(3)
 def cuadro(e, i):
-    s = PASO[e]; a = i // s * s; u = (i - a) / s
-    if u == 0: return clave(e, a)
-    A, B = clave(e, a), clave(e, a + s); f, g = flujo(e, a, a + s)
-    w = lambda im, fl, k: cv2.remap(im, GX - fl[..., 0] * k, GY - fl[..., 1] * k, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    return cv2.addWeighted(w(A, f, u), 1 - u, w(B, g, 1 - u), u, 0)
-def pinta(c, arr, a=1.0, box=(0, 0, W, HH)):
-    im = sk.Image.fromarray(np.ascontiguousarray(np.dstack([arr, np.full(arr.shape[:2], 255, "u1")])), sk.kRGBA_8888_ColorType)
-    c.drawImageRect(im, sk.Rect.MakeLTRB(*box), SO, paint(WHITE, a))
+    ks = LISTA(e); i = max(ks[0], min(i, ks[-1])); a = max(k for k in ks if k <= i); b = min(k for k in ks if k >= i)
+    if a == b: r = clave(e, a)
+    else:
+        u = (i - a) / (b - a); A, B = clave(e, a), clave(e, b); f, g = flujo(e, a, b); h, w = A.shape[:2]
+        gx, gy = np.meshgrid(np.arange(w, dtype="f4"), np.arange(h, dtype="f4"))
+        m = lambda im, fl, k: cv2.remap(im, gx - fl[..., 0] * k, gy - fl[..., 1] * k, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        r = cv2.addWeighted(m(A, f, u), 1 - u, m(B, g, 1 - u), u, 0)
+    return sk.Image.fromarray(np.ascontiguousarray(r), sk.kRGBA_8888_ColorType).withDefaultMipmaps()
+def pinta(c, e, i=0, x=540, y=960, z=1.0, a=1.0, sombra=0.0):
+    p = paint(NEGRO, a)
+    if sombra: p.setImageFilter(sk.ImageFilters.DropShadow(0, 46, 40, 40, sk.Color(20, 30, 60, int(255 * sombra))))
+    c.drawImageRect(cuadro(e, i), sk.Rect.MakeXYWH(x - 540 * z, y - 960 * z, W * z, HH * z), SO, p)
+def suave(p): return p * p * (3 - 2 * p)
+
+# ---- Tipografía cinética ---------------------------------------------------------
+def golpe(c, s, y, size, t, a, b=99, color=WHITE, x=540, z0=1.35, face="Bold", d=.34, grad=None):
+    """La palabra cae desde grande y desenfocada, sigue creciendo apenas y sale de un tirón."""
+    if not a <= t < b: return
+    p = arrive(t, a, a + d); q = phase(t, b - .1, b) if b < 99 else 0
+    z = mix(z0, 1, p) * (1 + .012 * min(t - a, 3)) * (1 + .10 * q * q); desf = 16 * (1 - phase(t, a, a + .16)) ** 2 + 12 * q * q
+    pa = paint(color, phase(t, a, a + .1) * (1 - q)); path = ink(s, size, face).path
+    if grad:
+        r = path.computeTightBounds(); pa.setShader(sk.GradientShader.MakeLinear([(r.left(), r.top()), (r.right(), r.bottom())], [sk.Color(*g) for g in grad]))
+    if desf > .4: pa.setImageFilter(sk.ImageFilters.Blur(desf, desf))
+    k = size * .35; c.save(); c.translate(x, y - k); c.scale(z, z); c.translate(0, k); c.drawPath(path, pa); c.restore()
 
 # ---- Pantalla del teléfono, 720 x 1600 -----------------------------------------
 def _fondo(blur):
@@ -64,56 +81,66 @@ def interfaz(c, t):
         c.restore()
     c.restore(); c.drawRRect(rr(250, 1570, 220, 8, 4), paint(WHITE, .95))
 
+def fondo(c, claro):
+    c.clear(sk.Color(*(CLARO if claro else NEGRO)))
+    p = sk.Paint(); cs = [sk.Color(255, 255, 255, 255), sk.Color(255, 255, 255, 0)] if claro else [sk.Color(16, 44, 110, 120), sk.Color(16, 44, 110, 0)]
+    p.setShader(sk.GradientShader.MakeRadial((540, 1000), 900, cs)); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+
+# ---- Tomas (los cortes caen en el pulso) -----------------------------------------
+def t_canto(c, t, i):
+    c.clear(sk.ColorBLACK); pinta(c, "canto", i, z=1.0); golpe(c, "Estrena.", 1440, 236, t, -.3, 1)
+def t_lente(c, t, i):
+    c.clear(sk.ColorBLACK); pinta(c, "lente", i, y=1010); golpe(c, "Celular.", 1440, 236, t, 1, 2)
+LENTE = (715, 926)                          # centro del lente principal en el último cuadro de "lente"
+def t_zoom(c, t, i):
+    """La cámara atraviesa el lente y sale a la foto."""
+    c.clear(sk.ColorBLACK); p = phase(t, 0, .62); z = 36 ** (p ** 1.7); x, y = LENTE; u = p ** 1.7; cx, cy = mix(x, 540, u), mix(y, 960, u)
+    c.save(); c.translate(cx, cy); c.scale(z, z); c.translate(-x, -y); pinta(c, "lente", 29, y=1010); c.restore()
+    rad = 34 * z * phase(t, .02, .2)
+    c.save(); m = sk.Path(); m.addCircle(cx, cy, rad); c.clipPath(m, True)
+    q = 1.0 + .55 * (1 - arrive(t, .1, 1.2)) + .05 * phase(t, .6, 2); c.translate(540, 960); c.scale(q, q); c.translate(-540, -960); foto(c, "beach", W, HH, .40, .5); c.restore()
+    velo(c, W, HH, .55 * phase(t, .5, .8), 0, 0, .45); golpe(c, "Tu mundo,", 420, 178, t, .62, 1.9); golpe(c, "más cerca.", 600, 178, t, 1.0, 1.9)
+def t_fila(c, t, i):
+    fondo(c, False); pinta(c, "fila", i, y=1060, z=1.42 - .10 * arrive(t, 0, .7) + .05 * phase(t, .7, 2)); golpe(c, "A tu estilo.", 420, 176, t, .25, 1.9)
+def t_giro(c, t, i):
+    fondo(c, False); q = suave(phase(t, 3.72, 4.0)) ** 2; pinta(c, "giro", i, y=1040, z=1.0 + .03 * phase(t, 2, 4) + 1.5 * q, a=1 - phase(t, 3.92, 4))
+    golpe(c, "Estrena celular.", 306, 118, t, 2.62, 3.8)
+def t_precio(c, t, i):
+    fondo(c, True); u = suave(phase(t, 5.22, 5.62)); c.save(); c.translate(0, -1500 * u)
+    golpe(c, rd(CUOTA), 960, 222, t, 4, grad=AZUL, z0=1.8, d=.42); golpe(c, "por quincena.", 1100, 118, t, 4.5, color=TINTA)
+    golpe(c, f"Ejemplo: equipo de {rd(PRECIO)}", 1204, 42, t, 4.75, color=GRIS, face="Medium", z0=1.05); c.restore()
 @lru_cache(1)
-def placa():
-    im = sk.Image.open(str(next(KEYS.glob("frente_0000.*")))); return im, json.load(open(KEYS / "pantalla.json"))
-def escena_frente(c, t):
-    im, (l, tp, r, b) = placa(); z = mix(1.17, 1.25, suave(phase(t, 4, 9))) * mix(1.06, 1, arrive(t, 4, 4.5))
-    c.save(); c.translate(540, 1105); c.scale(z, z); c.translate(-540, -1010)
-    c.drawImageRect(im, sk.Rect.MakeWH(W, HH), SO)
-    x, y, w, h = l * W, tp * HH, (r - l) * W, (b - tp) * HH; k = w / 720
-    p = sk.Paint(BlendMode=sk.BlendMode.kPlus)
-    c.clipRRect(rr(x, y, w, h, .078 / .684 * w), True); c.saveLayer(None, p); c.translate(x, y); c.scale(k, h / 1600); interfaz(c, t); c.restore(); c.restore()
-    velo(c, W, HH, .82, 0, 0, .33)
-    line(c, "Se descuenta", 300, 100, WHITE, t, 4.15, 8.8); line(c, "de tu nómina", 408, 100, PALE, t, 4.28, 8.8)
-def suave(p): return p * p * (3 - 2 * p)
-
-def escena_heroe(c, t, i):
-    pinta(c, cuadro("heroe", min(i, 119))); velo(c, W, HH, .86, 0, 0, .40)
-    line(c, "Estrena", 330, 128, WHITE, t, -.3, .95); line(c, "celular", 462, 128, WHITE, t, -.3, .95)
-    if 1.0 <= t:
-        p = settle(t, 1.0, 1.4); c.save(); c.translate(540, 400); z = mix(.8, 1, p); c.scale(z, z); text(c, rd(CUOTA), 0, 0, 208, WHITE, phase(t, 1.0, 1.1)); c.restore()
-    line(c, "por quincena", 500, 88, PALE, t, 1.3)
-    line(c, f"Ejemplo: equipo de {rd(PRECIO)}", 562, 36, WHITE, t, 1.6, face="Medium")
-
-def escena_cero(c, t, i):
-    pinta(c, cuadro("cero", min(i, 83))); velo(c, W, HH, 0, .8, .62, 1)
-    line(c, "de interés*", 1330, 146, WHITE, t, 9.3)
-    line(c, f"{N} cuotas de {rd(CUOTA)}", 1440, 62, PALE, t, 9.65, face="SemiBold")
-
-def escena_equipos(c, t, i):
-    pinta(c, cuadro("equipos", min(i, 99)))
-    p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, 180), (0, 700)], [sk.Color(255, 255, 255, 150), sk.Color(255, 255, 255, 0)])); c.drawRect(sk.Rect.MakeWH(W, 700), p)
-    line(c, "Lo saldas", 340, 122, NAVY, t, 11.95); line(c, "y es tuyo", 466, 122, (0, 96, 168), t, 12.2)
-    line(c, "Celular, tablet o laptop", 1500, 70, NAVY, t, 12.7, face="Bold")
-
-BOMB = None
-def fondo_fin(c, t=20.0):
-    global BOMB
-    if BOMB is None:
-        s = sk.Surface(W, HH); foto(s.getCanvas(), "light", W, HH, .42, .5, 1.12); im = s.makeImageSnapshot()
-        s2 = sk.Surface(W, HH); s2.getCanvas().drawImage(im, 0, 0, SO, sk.Paint(ImageFilter=sk.ImageFilters.Blur(16, 16, sk.TileMode.kClamp))); BOMB = s2.makeImageSnapshot()
-    z = 1.12 - .10 * arrive(t, 15, 18.6); c.save(); c.translate(540, 700); c.scale(z, z); c.translate(-540, -700); c.drawImage(BOMB, 0, 0, SO); c.restore()
-    c.drawRect(sk.Rect.MakeWH(W, HH), paint((12, 28, 70), .66)); velo(c, W, HH, .1, .7, .3, 1)
-
-def escena_fin(c, t):
-    fondo_fin(c, t); p = arrive(t, 15.0, 15.4); w = 800; h = w * LOGO.height() / LOGO.width()
-    c.save(); c.translate(540, 480 + 40 * (1 - p)); c.drawImageRect(LOGO, sk.Rect.MakeXYWH(-w / 2, -h / 2, w, h), SO, paint(WHITE, phase(t, 15, 15.16))); c.restore()
-    line(c, "¿Tu empresa aún", 800, 86, WHITE, t, 15.5); line(c, "no lo ofrece?", 900, 86, WHITE, t, 15.62)
-    if t >= 16: boton(c, 1090, mix(.86, 1, settle(t, 16, 16.45)), phase(t, 16, 16.1))
+def rect(): return json.load(open(KEYS / "pantalla.json"))
+def t_nomina(c, t, i):
+    e = settle(t, 5.22, 5.85); pul = sum((1 - phase(film.FR, x, x + .2)) ** 2 for x in TICKS if film.FR >= x - 1e-6)
+    z = 1.27 * (1 + .05 * suave(phase(t, 5.6, 9)) + .006 * min(pul, 2)); s = phase(t, 8.78, 9.0) ** 2; z *= 1 + .9 * s
+    y0 = mix(2700, 1050, e); c.save(); c.translate(540, y0); c.rotate(-7 * (1 - e)); c.translate(-540, -y0); pinta(c, "frontal", 0, y=y0, z=z, sombra=.30)
+    l, tp, r, b = rect(); x, y, w, h = 540 + (l - .5) * W * z, y0 + (tp - .5) * HH * z, (r - l) * W * z, (b - tp) * HH * z
+    c.save(); c.clipRRect(rr(x, y, w, h, .078 / .684 * w), True); c.translate(x, y); c.scale(w / 720, h / 1600); interfaz(c, t); c.restore(); c.restore()
+    golpe(c, "Directo de tu nómina.", 306, 90, t, 5.6, 8.85, color=TINTA)
+def t_cero(c, t, i):
+    fondo(c, False); golpe(c, "0%", 1000, 600, t, 9, 11, grad=HIELO, z0=2.6, d=.5)
+    golpe(c, "de interés*", 1190, 158, t, 9.5, 11); golpe(c, f"{N} cuotas de {rd(CUOTA)}", 1310, 68, t, 10, 11, color=PALE, face="SemiBold", z0=1.1)
+EQ = (("tel", "Celular.", 11.0, 1.22), ("tab", "Tablet.", 11.5, 1.0), ("lap", "Laptop.", 12.0, 1.04))
+def t_equipos(c, t, i):
+    fondo(c, True)
+    for k, (e, s, a, z) in enumerate(EQ):
+        if a <= t < a + .5:
+            p = arrive(t, a, a + .34); d = (-1, 1, -1)[k]; pinta(c, e, x=540 + d * 620 * (1 - p), y=1120, z=z * mix(1.25, 1.03, p) * (1 + .03 * phase(t, a, a + .5)), sombra=.28)
+            golpe(c, s, 400, 210, t, a, color=TINTA, z0=1.2, d=.22)
+def t_tuyo(c, t, i):
+    fondo(c, True); m = 1 + .035 * phase(t, 12.5, 15)
+    for e, x, y, z, a in (("lap", 530, 1000, 1.12, 12.5), ("tab", 285, 1190, .62, 12.58), ("tel", 815, 1215, .72, 12.66)):
+        p = settle(t, a, a + .55); pinta(c, e, x=540 + (x - 540) * m, y=mix(2300, 1000 + (y - 1000) * m, p), z=z * m, sombra=.26)
+    golpe(c, "Lo saldas.", 370, 158, t, 12.75, color=TINTA); golpe(c, "Es tuyo.", 540, 158, t, 13.5, grad=AZUL)
+def t_fin(c, t, i):
+    fondo(c, False); p = arrive(t, 15.0, 15.5); w = 820 * mix(1.3, 1, p); h = w * LOGO.height() / LOGO.width()
+    c.drawImageRect(LOGO, sk.Rect.MakeXYWH(540 - w / 2, 480 - h / 2, w, h), SO, paint(WHITE, phase(t, 15, 15.14)))
+    golpe(c, "¿Tu empresa aún", 800, 92, t, 15.5, z0=1.12); golpe(c, "no lo ofrece?", 905, 92, t, 15.62, z0=1.12)
+    if t >= 16: boton(c, 1090, mix(.8, 1, settle(t, 16, 16.45)), phase(t, 16, 16.1))
     line(c, "Santo Domingo y Punta Cana", 1290, 44, PALE, t, 16.4, face="SemiBold")
-    for i, s in enumerate(("Para empleados con 6 meses o más en empresas aliadas.", "Sujeto a aprobación. Precio de ejemplo.", "*Salvo disposición expresa de la Gerencia General.")):
-        line(c, s, 1390 + 46 * i, 32, PALE, t, 16.6, face="Medium")
+    for k, s in enumerate(("Para empleados con 6 meses o más en empresas aliadas.", "Sujeto a aprobación. Precio de ejemplo.", "*Salvo disposición expresa de la Gerencia General.")):
+        line(c, s, 1390 + 46 * k, 32, PALE, t, 16.6, face="Medium")
 
 def boton(c, y, z=1.0, a=1.0):
     c.save(); c.translate(540, y); c.scale(z, z)
@@ -121,26 +148,24 @@ def boton(c, y, z=1.0, a=1.0):
     c.drawRRect(rr(-420, -105, 840, 210, 105), paint(WA, a)); c.save(); c.translate(-368, -56); c.scale(4.65, 4.65); WAICON.render(c); c.restore()
     text(c, "Escríbenos por WhatsApp", -222, -28, 42, NAVY, a, "SemiBold", 0); text(c, TELEFONO, -224, 58, 88, NAVY, a, "Bold", 0); c.restore()
 
-def capa(c, a, f):
-    if a <= 0: return
-    c.saveLayerAlpha(None, int(255 * a)); f(); c.restore()
+# (inicio en el anuncio, toma, inicio en el reloj propio de la toma)
+TOMAS = ((0, t_canto, 0), (1, t_lente, 1), (2, t_zoom, 0), (4, t_giro, 2), (6, t_fila, 0), (8, t_precio, 4), (13, t_cero, 9), (15, t_equipos, 11), (16.5, t_tuyo, 12.5), (19, t_fin, 15))
+OSCURAS = (t_giro, t_fila, t_cero)
+@lru_cache(2)
+def marca_mono(color): return sk.Paint(ColorFilter=sk.ColorFilters.Blend(sk.Color(*color), sk.BlendMode.kSrcIn), AntiAlias=True)
 def dibuja(c, t, i):
-    q = lambda k: i - round(CORTE[k] * FPS)
-    if q("fin") >= 0:
-        escena_fin(c, t); return capa(c, 1 - phase(t, 15, 15.3), lambda: escena_equipos(c, t, 99))
-    if q("equipos") >= 0: escena_equipos(c, t, q("equipos")); destello(c, t, 11.8, .30); return
-    if q("cero") >= 0: escena_cero(c, t, q("cero")); destello(c, t, 9.0, .24); return
-    if q("frente") >= 0:
-        escena_frente(c, t); return capa(c, 1 - phase(t, 4, 4.24), lambda: escena_heroe(c, t, 119))
-    escena_heroe(c, t, i)
-def destello(c, t, a, d):
-    k = (1 - phase(t, a, a + d)) ** 2
-    if k > 0: c.drawRect(sk.Rect.MakeWH(W, HH), paint((205, 226, 255), .7 * k))
+    g = i / FPS; a, f, a0 = [x for x in TOMAS if x[0] <= g + 1e-6][-1]; t = max(t, a) - a + a0; film.FR = g - a + a0
+    f(c, t, i - round(a * FPS))
+    if f is t_precio and film.FR >= 5.2: t_nomina(c, t, 0)
+    if g >= 4 and f is not t_fin:
+        h = 250 * LOGO.height() / LOGO.width(); c.drawImageRect(LOGO, sk.Rect.MakeXYWH(415, 104, 250, h), SO, marca_mono(WHITE if f in OSCURAS else TINTA))
+def samples(t):
+    """Desenfoque de movimiento solo donde algo se mueve rápido."""
+    return 6 if any(a - .3 <= t < a + .5 for a in (2.3, 4, 6, 8, 9.45, 13, 15, 15.5, 16, 16.6, 19, 20)) else 2
 
 _sup = None
 def scene(t, i=0):
     global _sup
-    film.FR = i / FPS
     if _sup is None: _sup = sk.Surface.MakeRaster(sk.ImageInfo.Make(W, HH, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType))
     c = _sup.getCanvas(); c.save(); c.clear(sk.ColorBLACK); dibuja(c, t, i); c.restore()
     return _sup.toarray(colorType=sk.kRGBA_8888_ColorType)[:, :, :3].copy()

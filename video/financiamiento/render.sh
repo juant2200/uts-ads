@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; OUT="$(realpath -m "${1:-out}")"; PY="${PYTHON:-python3}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT; mkdir -p "$OUT"
 for k in 0 1 2 3; do
-  "$PY" -c "import film,stage,anuncio as a;stage.render(a.scene,'$W/$k.mp4',20,1080,1920,30,1,.5,14,$((k*150)),$((k*150+150)),threads=1)" & pids[$k]=$!
+  "$PY" -c "import film,stage,anuncio as a;stage.render(a.scene,'$W/$k.mp4',24,1080,1920,30,a.samples,.5,14,$((k*180)),$((k*180+180)),threads=1)" & pids[$k]=$!
 done
 for p in "${pids[@]}"; do wait "$p"; done
 printf "file '%s'\n" "$W"/{0,1,2,3}.mp4 > "$W/l.txt"

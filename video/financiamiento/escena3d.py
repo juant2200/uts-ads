@@ -162,12 +162,89 @@ def equipos():
         p = suave(i / 98); mira(c, (-1.0 + 1.6 * p, -9.3 + .6 * p, 2.35), (0, 0, 1.12), (0, -1.0, .9))
     return f
 
-f = dict(heroe=heroe, frente=frente, cero=cero, equipos=equipos)[A.escena]()
+# ---- Estilo minimalista: fondo transparente, tiras de luz, macros y giro -------------------
+ANIM = []
+TITANIO = mat("titanio", (92, 108, 138), .22, 1.0); ESPALDA = mat("espalda", (22, 40, 78), .34, .55, .25)
+def telefono_pro(tex="telefono.png", k=1.1, esp=None, met=None):
+    """Teléfono genérico con espalda y módulo de cámaras. Centro en el origen."""
+    g = vacio(); w, h, d = .74, 1.60, .080
+    losa("cuerpo", w, h, d, .105, met or TITANIO, g, .016); losa("cristal", w - .020, h - .020, .012, .097, NEGRO, g, .004, (0, -d / 2 + .002, 0))
+    losa("espalda", w - .020, h - .020, .012, .097, esp or ESPALDA, g, .004, (0, d / 2 - .002, 0))
+    plano("pantalla", w - .050, (w - .050) * 1600 / 720, pantalla("pant", tex, k), g, (0, -d / 2 - .0050, 0), r=.078)
+    for z0, l in ((.33, .2), (.10, .11)): losa("boton", .02, l, .03, .009, met or TITANIO, g, .004, (w / 2 + .001, 0, z0))
+    losa("modulo", .60, .22, .05, .11, met or TITANIO, g, .012, (0, d / 2 + .012, .56)); losa("tapa", .575, .195, .01, .097, NEGRO, g, .003, (0, d / 2 + .036, .56))
+    aro = mat("aro", (150, 164, 190), .16, 1.0); azul = mat("ar", (9, 15, 46), .05, .4, 1); viol = mat("ar2", (30, 14, 50), .05, .4, 1)
+    for x, q in ((-.185, 1), (0, 1), (.185, .55)):
+        y = d / 2 + .042
+        for rad, dep, m, dy in ((.082 * q, .016, aro, 0), (.070 * q, .017, NEGRO, .0012), (.046 * q, .018, azul, .0018), (.030 * q, .019, viol, .0024), (.015 * q, .020, NEGRO, .003)):
+            losa("lente", rad * 2, rad * 2, dep, rad * .999, m, g, .002, (x, y + dy, .56))
+    return g
+def tira(loc, hacia, a, b, w, color=(255, 255, 255)):
+    o = luz(loc, hacia, a, w, color, b); o.visible_camera = False; return o
+def nada(): mundo((0, 0, 0), 0); sc.render.film_transparent = True
+
+def canto():
+    nada(); t = telefono_pro(None); c = camara(70, 2.8); l = tira((3, 0, 0), (0, 0, 0), .5, 1.6, 60); l2 = tira((1.5, -3.2, 1.6), (.3, 0, .2), .25, 3, 34, (150, 190, 255)); ANIM.extend((c, l, t))
+    def f(i):
+        p = i / 29; t.rotation_euler = (math.radians(8), math.radians(24), math.radians(-58 + 10 * p)); mira(c, (.55 - .25 * p, -2.0, .30 + .16 * p), (.18, 0, .18 + .05 * p), (.30, -.2, .2))
+        z = -2.0 + 3.0 * suave(p); l.location = (2.6, -1.4, z); l.rotation_euler = (Vector((.3, 0, .2)) - l.location).to_track_quat("-Z", "Y").to_euler()
+    return f
+def lente():
+    nada(); t = telefono_pro(None); c = camara(75, 3.2); l = tira((0, 0, 0), (0, 0, 0), .45, 2.4, 60); l2 = tira((-1.6, -2.4, 2.2), (0, 0, .5), .3, 2, 22, (120, 165, 255)); ANIM.extend((c, l, t))
+    def f(i):
+        p = i / 29; t.rotation_euler = (0, math.radians(-10), math.radians(180 - 34 + 24 * p)); mira(c, (-.15 + .2 * p, -2.1 + .25 * p, .74), (0, 0, .50), (0, -.1, .53))
+        l.location = (-3.4 + 2.9 * suave(p), -1.7, 1.5); l.rotation_euler = (Vector((0, 0, .5)) - l.location).to_track_quat("-Z", "Y").to_euler()
+    return f
+def giro():
+    nada(); t = telefono_pro(k=1.1); c = camara(60); ANIM.extend((c, t))
+    tira((-2.2, -1.6, .2), (0, 0, 0), .35, 3.4, 60); tira((2.2, -1.2, .2), (0, 0, 0), .35, 3.4, 60, (165, 200, 255)); tira((0, -3.5, 3), (0, 0, 0), 2.5, .5, 26); tira((0, 2.5, 1.5), (0, 0, 0), 3, .4, 60)
+    def f(i):
+        p = max(0, min(1, i / 36)); q = 1 - (1 - p) ** 3.2; u = i / 59
+        t.rotation_euler = (math.radians(14 * (1 - q)), math.radians(-16 * (1 - q)), math.radians(520 * (1 - q) - 14 + 10 * u)); mira(c, (0, -3.1 - 1.25 * q + .2 * u, 0), (0, 0, 0))
+    return f
+def fila():
+    """Cinco acabados en abanico, de espaldas, con un barrido de luz."""
+    nada(); c = camara(52, 5.6); ANIM.append(c)
+    cols = [((150, 156, 168), (190, 196, 206)), ((14, 82, 190), (70, 130, 220)), ((205, 26, 30), (225, 80, 76)), ((22, 40, 78), (92, 108, 138)), ((20, 21, 25), (90, 92, 100))]
+    for n, (e, m) in enumerate(cols):
+        t = telefono_pro(None, esp=mat("esp%d" % n, e, .32, .5, .25), met=mat("met%d" % n, m, .22, 1.0)); x = n - 2
+        t.location = (x * .60, abs(x) * .30, 0); t.rotation_euler = (0, math.radians(0), math.radians(180 - 30 * (1 if x > 0 else -1 if x < 0 else 0) - 4 * x))
+    l = tira((0, -3, 1), (0, 0, 0), .5, 3.4, 48); tira((0, -4, 3.4), (0, 0, 0), 5, .8, 90); tira((-3.4, -1.5, .4), (0, 0, 0), .4, 3, 40, (150, 190, 255)); tira((3.4, -1.5, .4), (0, 0, 0), .4, 3, 40, (255, 190, 180)); ANIM.append(l)
+    def f(i):
+        p = i / 59; mira(c, (-.9 + 1.8 * suave(p), -6.0 + .5 * p, .25), (0, 0, .04), (0, 0, .5))
+        l.location = (-3.6 + 7.2 * p, -2.6, 1.0); l.rotation_euler = (Vector((0, 0, .1)) - l.location).to_track_quat("-Z", "Y").to_euler()
+    return f
+def solo(que):
+    def g():
+        nada(); mundo((235, 240, 250), .4)
+        tira((-3, -2.6, 3), (0, 0, .8), 2, 2, 90).visible_glossy = False; tira((3, -2, 2), (0, 0, .8), 1, 3, 70, (225, 236, 255))
+        c = camara(60)
+        def f(i):
+            if que == "tel": o = telefono_pro(k=1.1); o.rotation_euler = (0, 0, math.radians(-24)); mira(c, (0, -5, 0), (0, 0, 0))
+            if que == "frontal": o = telefono_pro(None); mira(c, (0, -5, 0), (0, 0, 0)); marca(c)
+            if que == "tab": o = tableta(1.1); o.rotation_euler = (0, 0, math.radians(22)); mira(c, (0, -6.6, 1.08), (0, 0, 1.08))
+            if que == "lap": o = laptop(1.1); o.rotation_euler = (0, 0, math.radians(-20)); mira(c, (0, -13.0, 3.1), (0, 0, .95))
+        return f
+    return g
+def marca(c):
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    bpy.context.view_layer.update(); s = next(o for o in bpy.data.objects if o.name.startswith("pantalla")); xs = [w2c(sc, c, s.matrix_world @ v.co) for v in s.data.vertices]
+    json.dump([min(v.x for v in xs), 1 - max(v.y for v in xs), max(v.x for v in xs), 1 - min(v.y for v in xs)], open(OUT / "pantalla.json", "w"))
+
+f = dict(canto=canto, lente=lente, fila=fila, giro=giro, tel=solo("tel"), frontal=solo("frontal"), tab=solo("tab"), lap=solo("lap"), heroe=heroe, frente=frente, cero=cero, equipos=equipos)[A.escena]()
 r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, A.res
 cy = sc.cycles; cy.device = "CPU"; cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"
 cy.max_bounces = 6; cy.diffuse_bounces = 2; cy.glossy_bounces = 4; cy.transmission_bounces = 2; cy.sample_clamp_indirect = 4; cy.caustics_reflective = False; r.use_persistent_data = True
 sc.view_settings.view_transform = "Standard"; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGB"; r.threads_mode = "FIXED"; r.threads = 4
+if ANIM:                                     # animación real para el desenfoque de movimiento
+    for k in range(-1, 62):
+        f(k)
+        for o in ANIM: o.keyframe_insert("location", frame=k); o.keyframe_insert("rotation_euler", frame=k)
+        sc.camera.data.dof.keyframe_insert("focus_distance", frame=k)
+    r.use_motion_blur = True; r.motion_blur_shutter = .45
+if r.film_transparent: r.image_settings.color_mode = "RGBA"
 for i in A.cuadros:
     p = OUT / f"{A.escena}_{i:04d}.png"
     if p.exists(): continue
-    f(i); r.filepath = str(p); bpy.ops.render.render(write_still=True)
+    sc.frame_set(i) if ANIM else f(i)
+    r.filepath = str(p); bpy.ops.render.render(write_still=True)

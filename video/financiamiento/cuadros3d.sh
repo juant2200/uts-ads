@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Renderiza los cuadros clave 3D (unos 45 min con 4 núcleos). Uso: cuadros3d.sh TEXTURAS SALIDA
+# Renderiza los cuadros 3D (unos 20 min con 4 núcleos). Uso: cuadros3d.sh TEXTURAS SALIDA
 set -e; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"
-"$PY" escena3d.py frente "$1" "$2" 0 --spp 48
-"$PY" escena3d.py heroe "$1" "$2" $(seq 0 3 120) --spp 16
-"$PY" escena3d.py equipos "$1" "$2" $(seq 0 4 100) --spp 16
-"$PY" escena3d.py cero "$1" "$2" $(seq 0 4 84) --spp 16
+for e in tel frontal tab lap; do "$PY" escena3d.py $e "$1" "$2" 0 --spp 48 --res 125; done
+"$PY" escena3d.py giro "$1" "$2" $(seq 0 38) $(seq 42 4 62) --spp 20 --res 80
+"$PY" escena3d.py lente "$1" "$2" $(seq 0 29) --spp 20 --res 70
+"$PY" escena3d.py canto "$1" "$2" $(seq 0 29) --spp 20 --res 70
+"$PY" escena3d.py fila "$1" "$2" $(seq 0 2 60) --spp 24 --res 80

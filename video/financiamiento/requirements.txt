@@ -4,3 +4,4 @@ skia-python
 uharfbuzz
 pillow
 opencv-python-headless
+bpy

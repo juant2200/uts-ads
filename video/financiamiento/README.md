@@ -1,16 +1,25 @@
 # Video: financiamiento por nómina
 
-`out/` tiene el video (MP4, 1080x1920, 30 fps, 20 s) y tres artes (JPG, 1080x1920).
+`out/` tiene el video (MP4, 1080x1920, 30 fps, 24 s) y tres artes (JPG, 1080x1920).
 
-Para cambiar precio de ejemplo, teléfono o fechas, edita el bloque "Textos y datos editables" de `film.py`; los titulares están en el mismo archivo y los artes en `artes.py`.
+- Cuota, número de cuotas, teléfono y fechas: `film.py`, bloque "Textos y datos editables".
+- Tomas, titulares y cortes: `anuncio.py`. Artes: `artes.py`. Música: `audio.py`.
+- Equipos 3D: `escena3d.py`. Pantallas con fotos: `pantallas.py`.
+
+Cambiar textos o montos no exige repetir el 3D si se conserva la carpeta de cuadros (no se guarda en git).
 
 ```bash
-pip install -r requirements.txt && ./render.sh out
+pip install -r requirements.txt
+mkdir -p texturas cuadros && python pantallas.py texturas
+./cuadros3d.sh "$PWD/texturas" "$PWD/cuadros"   # 3D: unos 30 min con 4 núcleos
+./render.sh out
 ```
 
 ## Créditos
+- Fotos, CC0 (paquete `budgie-wallpapers` de Ubuntu): playa, Jacob Vlijm; bombillos, Kari Shea; bosque, Monika Murren; café, Matt Hoffman.
+- Equipos 3D: modelos genéricos propios, sin marca de fabricante.
 - Música y efectos: originales, sintetizados en `audio.py`.
 - Logo: extraído del banner de United Mobile (`logo.py`).
 - `vendor/`: módulos de [Cinetic Studio](https://github.com/Leonxlnx/cinetic), licencia MIT (`vendor/LICENSE.txt`).
 - Tipografía: Inter, SIL Open Font License 1.1.
-- Condiciones: tomadas de `index.html`. El equipo de RD$ 24,000 es un ejemplo ilustrativo; celular y laptop son dibujos genéricos.
+- Condiciones: tomadas de `index.html`. RD$ 999 x 12 = RD$ 11,988 es un ejemplo ilustrativo.
