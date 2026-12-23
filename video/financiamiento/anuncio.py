@@ -157,7 +157,7 @@ def dibuja(c, t, i):
     g = i / FPS; a, f, a0 = [x for x in TOMAS if x[0] <= g + 1e-6][-1]; t = max(t, a) - a + a0; film.FR = g - a + a0
     f(c, t, i - round(a * FPS))
     if f is t_precio and film.FR >= 5.2: t_nomina(c, t, 0)
-    if g >= 4 and f is not t_fin:
+    if g >= 4 and f is not t_fin and not 5.7 <= g < 6:
         h = 250 * LOGO.height() / LOGO.width(); c.drawImageRect(LOGO, sk.Rect.MakeXYWH(415, 104, 250, h), SO, marca_mono(WHITE if f in OSCURAS else TINTA))
 def samples(t):
     """Desenfoque de movimiento solo donde algo se mueve rápido."""
