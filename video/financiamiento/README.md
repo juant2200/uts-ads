@@ -1,6 +1,6 @@
 # Video: financiamiento por nómina
 
-`out/` tiene el video (MP4, 1080x1920, 30 fps, 24 s) y tres artes (JPG, 1080x1920).
+`out/` tiene el video (MP4, 1080x1920, 30 fps, 30 s) y tres artes (JPG, 1080x1920).
 
 - Cuota, número de cuotas, teléfono y fechas: `film.py`, bloque "Textos y datos editables".
 - Tomas, titulares y cortes: `anuncio.py`. Artes: `artes.py`. Música: `audio.py`.
@@ -17,7 +17,7 @@ mkdir -p texturas cuadros && python pantallas.py texturas
 
 ## Créditos
 - Fotos, CC0 (paquete `budgie-wallpapers` de Ubuntu): playa, Jacob Vlijm; bombillos, Kari Shea; bosque, Monika Murren; café, Matt Hoffman.
-- Equipos 3D: modelos genéricos propios, sin marca de fabricante.
+- Equipos 3D: modelos ilustrativos propios inspirados en cada línea, sin logotipos ni fotos de los fabricantes. iPhone, iPad, MacBook, Galaxy, Samsung, Hyundai y TCL son marcas de sus dueños.
 - Música y efectos: originales, sintetizados en `audio.py`.
 - Logo: extraído del banner de United Mobile (`logo.py`).
 - `vendor/`: módulos de [Cinetic Studio](https://github.com/Leonxlnx/cinetic), licencia MIT (`vendor/LICENSE.txt`).

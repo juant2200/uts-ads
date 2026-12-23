@@ -18,7 +18,7 @@ FECHAS = ["15 ENE", "30 ENE", "15 FEB", "28 FEB", "15 MAR", "30 MAR",
           "15 ABR", "30 ABR", "15 MAY", "30 MAY", "15 JUN", "30 JUN"]
 MES = dict(ENE="enero", FEB="febrero", MAR="marzo", ABR="abril", MAY="mayo", JUN="junio")
 # ------------------------------------------------------------------------------
-W, HH, FPS, DUR = 1080, 1920, 30, 24
+W, HH, FPS, DUR = 1080, 1920, 30, 30
 NAVY, ARC, SKY, PALE = (20, 41, 92), (50, 79, 127), (0, 139, 207), (173, 211, 238)
 SKYARC, RED, BLUE = (52, 166, 223), (255, 42, 26), (29, 78, 216)
 LIGHT, WHITE, SOFT, LINE = (240, 245, 251), (255, 255, 255), (84, 101, 130), (221, 229, 240)

@@ -91,7 +91,7 @@ def t_canto(c, t, i):
     c.clear(sk.ColorBLACK); pinta(c, "canto", i); p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, 1080), (0, 1380)], [sk.Color(0, 0, 0, 0), sk.Color(0, 0, 0, 190)])); c.drawRect(sk.Rect.MakeWH(W, HH), p); golpe(c, "Estrena.", 1440, 236, t, -.3, 1)
 def t_lente(c, t, i):
     c.clear(sk.ColorBLACK); pinta(c, "lente", i, y=1010); golpe(c, "Celular.", 1440, 236, t, 1, 2)
-LENTE = (715, 926)                          # centro del lente principal en el último cuadro de "lente"
+LENTE = (523, 871)                          # centro del lente principal en el último cuadro de "lente"
 def t_zoom(c, t, i):
     """La cámara atraviesa el lente y sale a la foto."""
     c.clear(sk.ColorBLACK); p = phase(t, 0, .62); z = 36 ** (p ** 1.7); x, y = LENTE; u = p ** 1.7; cx, cy = mix(x, 540, u), mix(y, 960, u)
@@ -100,15 +100,30 @@ def t_zoom(c, t, i):
     c.save(); m = sk.Path(); m.addCircle(cx, cy, rad); c.clipPath(m, True)
     q = 1.0 + .55 * (1 - arrive(t, .1, 1.2)) + .05 * phase(t, .6, 2); c.translate(540, 960); c.scale(q, q); c.translate(-540, -960); foto(c, "beach", W, HH, .40, .5); c.restore()
     velo(c, W, HH, .55 * phase(t, .5, .8), 0, 0, .45); golpe(c, "Tu mundo,", 420, 178, t, .62, 1.9); golpe(c, "más cerca.", 600, 178, t, 1.0, 1.9)
-def t_fila(c, t, i):
-    fondo(c, False); pinta(c, "fila", i, y=1060, z=1.42 - .10 * arrive(t, 0, .7) + .05 * phase(t, .7, 2)); golpe(c, "A tu estilo.", 420, 176, t, .25, 1.9)
+def lote(c, t, a, titulo, sub, items, y=1080, z=1.0, claro=False, y0=390, size=176, ps=50, ly=1505):
+    """Un grupo de equipos entra en cascada, cada uno con su nombre debajo."""
+    fondo(c, claro); m = 1 + .05 * phase(t, a, a + 2); n = len(items)
+    for k in sorted(range(n), key=lambda k: -abs(k - (n - 1) / 2) if n > 1 else 0):
+        e, nom, x, dy, zz = items[k]; p = settle(t, a + .06 * k, a + .06 * k + .5); X, Y = 540 + (x - 540) * m, y + dy
+        pinta(c, e, x=X, y=mix(Y + 1300, Y, p), z=z * zz * m, sombra=.28 if claro else 0)
+    for k, (e, nom, x, dy, zz) in enumerate(items):
+        if nom: golpe(c, nom, ly, ps, t, a + .25 + .07 * k, x=540 + (x - 540) * m, color=TINTA if claro else WHITE, z0=1.1, face="SemiBold")
+    golpe(c, titulo, y0, size, t, a + .05, color=TINTA if claro else WHITE, z0=1.25)
+    if sub: golpe(c, sub, y0 + 92, 56, t, a + .3, color=GRIS if claro else PALE, z0=1.05, face="Medium")
+def t_iphone(c, t, i): lote(c, t, 0, "iPhone", "y sus versiones", (("ip16", "16 Pro Max", 196, 0, .67), ("ip17", "17 Pro Max", 540, 0, .67), ("ip18", "18 Pro Max", 884, 0, .67)), ly=1490)
+def t_duo(c, t, i): lote(c, t, 0, "iPhone Duo", "El plegable", (("duo", "", 540, 0, 1),), y=1080, z=1.04)
+def t_galaxy(c, t, i): lote(c, t, 0, "Galaxy", "La línea Ultra", (("s25", "S25 Ultra", 295, 0, .90), ("s26", "S26 Ultra", 785, 0, .90)), ps=58, y=1060, ly=1640)
+def t_galaxya(c, t, i): lote(c, t, 0, "Galaxy A", "Los más económicos", (("a10", "A10", 196, 0, .67), ("a15", "A15", 540, 0, .67), ("a17", "A17", 884, 0, .67)), claro=True, ps=60, ly=1500)
+def t_mac(c, t, i): lote(c, t, 0, "MacBook + iPad", "", (("lap", "", 610, -70, 1.0), ("tab", "", 290, 150, .56)), claro=True, size=128)
+def t_buds(c, t, i): lote(c, t, 0, "Audífonos", "", (("buds", "", 540, 0, 1),), z=1.12, claro=True, size=170)
+def t_tele(c, t, i): lote(c, t, 0, "Smart TV", "Samsung · Hyundai · TCL", (("tele", "", 540, 0, 1),), z=1.16, claro=True)
 def t_giro(c, t, i):
-    fondo(c, False); q = suave(phase(t, 3.72, 4.0)) ** 2; pinta(c, "giro", i, y=1040, z=1.0 + .03 * phase(t, 2, 4) + 1.5 * q, a=1 - phase(t, 3.92, 4))
-    golpe(c, "Estrena celular.", 306, 118, t, 2.62, 3.8)
+    fondo(c, False); q = suave(phase(t, 3.72, 4.0)) ** 2; pinta(c, "giro", i, y=1060, z=1.0 + .03 * phase(t, 2, 4) + 1.5 * q, a=1 - phase(t, 3.92, 4))
+    golpe(c, "El que tú quieras.", 320, 104, t, 2.62, 3.8)
 def t_precio(c, t, i):
     fondo(c, True); u = suave(phase(t, 5.22, 5.62)); c.save(); c.translate(0, -1500 * u)
     golpe(c, rd(CUOTA), 960, 200, t, 4, grad=AZUL, z0=1.8, d=.42); golpe(c, "por quincena.", 1100, 118, t, 4.5, color=TINTA)
-    golpe(c, f"Ejemplo: equipo de {rd(PRECIO)}", 1204, 42, t, 4.75, color=GRIS, face="Medium", z0=1.05); c.restore()
+    golpe(c, f"Ejemplo: equipo de {rd(PRECIO)}", 1204, 42, t, 4.75, color=GRIS, face="Medium", z0=1.05); golpe(c, "El monto varía según el equipo.", 1262, 42, t, 4.85, color=GRIS, face="Medium", z0=1.05); c.restore()
 @lru_cache(1)
 def rect(): return json.load(open(KEYS / "pantalla.json"))
 def t_nomina(c, t, i):
@@ -121,16 +136,9 @@ def t_nomina(c, t, i):
 def t_cero(c, t, i):
     fondo(c, False); golpe(c, "0%", 1000, 600, t, 9, 11, grad=HIELO, z0=2.6, d=.5)
     golpe(c, "de interés*", 1190, 158, t, 9.5, 11); golpe(c, f"{N} cuotas de {rd(CUOTA)}", 1310, 68, t, 10, 11, color=PALE, face="SemiBold", z0=1.1)
-EQ = (("tel", "Celular.", 11.0, 1.22), ("tab", "Tablet.", 11.5, 1.0), ("lap", "Laptop.", 12.0, 1.04))
-def t_equipos(c, t, i):
-    fondo(c, True)
-    for k, (e, s, a, z) in enumerate(EQ):
-        if a <= t < a + .5:
-            p = arrive(t, a, a + .34); d = (-1, 1, -1)[k]; pinta(c, e, x=540 + d * 620 * (1 - p), y=1120, z=z * mix(1.25, 1.03, p) * (1 + .03 * phase(t, a, a + .5)), sombra=.28)
-            golpe(c, s, 400, 210, t, a, color=TINTA, z0=1.2, d=.22)
 def t_tuyo(c, t, i):
     fondo(c, True); m = 1 + .035 * phase(t, 12.5, 15)
-    for e, x, y, z, a in (("lap", 530, 1000, 1.12, 12.5), ("tab", 285, 1190, .62, 12.58), ("tel", 815, 1215, .72, 12.66)):
+    for e, x, y, z, a in (("tele", 540, 860, 1.02, 12.5), ("lap", 600, 1180, .80, 12.55), ("tab", 215, 1200, .46, 12.6), ("ip18", 890, 1240, .56, 12.66), ("s26", 720, 1270, .56, 12.7), ("buds", 440, 1390, .50, 12.75)):
         p = settle(t, a, a + .55); pinta(c, e, x=540 + (x - 540) * m, y=mix(2300, 1000 + (y - 1000) * m, p), z=z * m, sombra=.26)
     golpe(c, "Lo saldas.", 370, 158, t, 12.75, color=TINTA); golpe(c, "Es tuyo.", 540, 158, t, 13.5, grad=AZUL)
 def t_fin(c, t, i):
@@ -139,8 +147,8 @@ def t_fin(c, t, i):
     golpe(c, "¿Tu empresa aún", 800, 92, t, 15.5, z0=1.12); golpe(c, "no lo ofrece?", 905, 92, t, 15.62, z0=1.12)
     if t >= 16: boton(c, 1090, mix(.8, 1, settle(t, 16, 16.45)), phase(t, 16, 16.1))
     line(c, "Santo Domingo y Punta Cana", 1290, 44, PALE, t, 16.4, face="SemiBold")
-    for k, s in enumerate(("Para empleados con 6 meses o más en empresas aliadas.", "Sujeto a aprobación. Precio de ejemplo.", "*Salvo disposición expresa de la Gerencia General.")):
-        line(c, s, 1390 + 46 * k, 32, PALE, t, 16.6, face="Medium")
+    for k, s in enumerate(("Para empleados con 6 meses o más en empresas aliadas.", "Sujeto a aprobación. Precio de ejemplo.", "*Salvo disposición expresa de la Gerencia General.", "Imágenes ilustrativas. Las marcas son de sus respectivos dueños.")):
+        line(c, s, 1370 + 44 * k, 31, PALE, t, 16.6, face="Medium")
 
 def boton(c, y, z=1.0, a=1.0):
     c.save(); c.translate(540, y); c.scale(z, z)
@@ -149,8 +157,9 @@ def boton(c, y, z=1.0, a=1.0):
     text(c, "Escríbenos por WhatsApp", -222, -28, 42, NAVY, a, "SemiBold", 0); text(c, TELEFONO, -224, 58, 88, NAVY, a, "Bold", 0); c.restore()
 
 # (inicio en el anuncio, toma, inicio en el reloj propio de la toma)
-TOMAS = ((0, t_canto, 0), (1, t_lente, 1), (2, t_zoom, 0), (4, t_giro, 2), (6, t_fila, 0), (8, t_precio, 4), (13, t_cero, 9), (15, t_equipos, 11), (16.5, t_tuyo, 12.5), (19, t_fin, 15))
-OSCURAS = (t_giro, t_fila, t_cero)
+TOMAS = ((0, t_canto, 0), (1, t_lente, 1), (2, t_zoom, 0), (4, t_giro, 2), (6, t_iphone, 0), (7.5, t_duo, 0), (9, t_galaxy, 0), (10.5, t_galaxya, 0), (12, t_mac, 0), (13, t_buds, 0), (14, t_tele, 0),
+         (15, t_precio, 4), (20, t_cero, 9), (22, t_tuyo, 12.5), (25, t_fin, 15))
+OSCURAS = (t_giro, t_iphone, t_duo, t_galaxy, t_cero)
 @lru_cache(2)
 def marca_mono(color): return sk.Paint(ColorFilter=sk.ColorFilters.Blend(sk.Color(*color), sk.BlendMode.kSrcIn), AntiAlias=True)
 def dibuja(c, t, i):
@@ -161,7 +170,7 @@ def dibuja(c, t, i):
         h = 250 * LOGO.height() / LOGO.width(); c.drawImageRect(LOGO, sk.Rect.MakeXYWH(415, 104, 250, h), SO, marca_mono(WHITE if f in OSCURAS else TINTA))
 def samples(t):
     """Desenfoque de movimiento solo donde algo se mueve rápido."""
-    return 6 if any(a - .3 <= t < a + .5 for a in (2.3, 4, 6, 8, 9.45, 13, 15, 15.5, 16, 16.6, 19, 20)) else 2
+    return 6 if any(a - .3 <= t < a + .5 for a in (2.3, 4, 6, 7.5, 9, 10.5, 12, 13, 14, 15, 16.45, 20, 22.1, 25, 26)) else 2
 
 _sup = None
 def scene(t, i=0):

@@ -15,16 +15,17 @@ def velo(c, w, h, a0, a1, y0=0.0, y1=1.0):
     p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, h * y0), (0, h * y1)], [sk.Color(4, 14, 34, int(a0 * 255)), sk.Color(4, 14, 34, int(a1 * 255))]))
     c.drawRect(sk.Rect.MakeXYWH(0, h * min(y0, y1), w, h * abs(y1 - y0)), p)
 
-def estado(c, w, m=52):
+def estado(c, w, m=52, isla=False):
     text(c, "8:15", m + 6, 66, 36, WHITE, 1, "SemiBold", 0)
-    c.drawCircle(w / 2, 54, 17, paint((0, 0, 0)))
+    if isla: c.drawRRect(rr(w / 2 - 98, 28, 196, 56, 28), paint((0, 0, 0)))
+    else: c.drawCircle(w / 2, 54, 17, paint((0, 0, 0)))
     x = w - m - 54
     c.drawRRect(rr(x, 41, 50, 25, 8), paint(WHITE, .9, Style=sk.Paint.kStroke_Style, StrokeWidth=3)); c.drawRRect(rr(x + 5, 46, 33, 15, 4), paint(WHITE)); c.drawRRect(rr(x + 53, 49, 4, 9, 2), paint(WHITE, .9))
     for i in range(4): c.drawRRect(rr(x - 62 + i * 11, 65 - 8 - i * 5, 7, 8 + i * 5, 2), paint(WHITE))
 
-def bloqueo(c, w=720, h=1600, reloj=1.0):
+def bloqueo(c, w=720, h=1600, reloj=1.0, isla=False):
     foto(c, "beach", w, h, .40, .5); velo(c, w, h, .30, 0, 0, .45); velo(c, w, h, 0, .35, .7, 1)
-    estado(c, w)
+    estado(c, w, isla=isla)
     text(c, "viernes, 15 de enero", w / 2, 218, 40, WHITE, reloj, "Medium")
     text(c, "8:15", w / 2, 402, 200, WHITE, reloj, "SemiBold")
     c.drawRRect(rr(w / 2 - 110, h - 30, 220, 8, 4), paint(WHITE, .95))
@@ -42,5 +43,8 @@ def laptop(c):
     for i, k in enumerate(((0, 139, 207), (255, 42, 26), (37, 211, 102), (250, 190, 40), (255, 255, 255), (20, 41, 92), (130, 90, 230), (90, 100, 120))):
         c.drawRRect(rr(596 + i * 92, 1103, 60, 60, 15), paint(k))
 
+def limpia(k, w, h, fx=.5, fy=.5): return lambda c: foto(c, k, w, h, fx, fy)
+
 if __name__ == "__main__":
+    guarda("iphone", 720, 1560, lambda c: bloqueo(c, 720, 1560, isla=True)); guarda("plegable", 1600, 1160, limpia("beach", 1600, 1160, .5, .6)); guarda("tele", 1920, 1080, limpia("forest", 1920, 1080))
     guarda("telefono", 720, 1600, bloqueo); guarda("tableta", 1200, 1600, tableta); guarda("laptop", 1920, 1200, laptop)

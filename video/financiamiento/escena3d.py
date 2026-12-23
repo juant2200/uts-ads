@@ -190,13 +190,13 @@ def canto():
         z = -2.0 + 3.0 * suave(p); l.location = (2.6, -1.4, z); l.rotation_euler = (Vector((.3, 0, .2)) - l.location).to_track_quat("-Z", "Y").to_euler()
     return f
 def lente():
-    nada(); t = telefono_pro(None); c = camara(75, 3.2); l = tira((0, 0, 0), (0, 0, 0), .45, 2.4, 60); l2 = tira((-1.6, -2.4, 2.2), (0, 0, .5), .3, 2, 22, (120, 165, 255)); ANIM.extend((c, l, t))
+    nada(); t = modelo("ip17"); c = camara(75, 3.2); l = tira((0, 0, 0), (0, 0, 0), .45, 2.4, 38); l2 = tira((-1.6, -2.4, 2.2), (0, 0, .5), .3, 2, 22, (120, 165, 255)); ANIM.extend((c, l, t))
     def f(i):
-        p = i / 29; t.rotation_euler = (0, math.radians(-10), math.radians(180 - 34 + 24 * p)); mira(c, (-.15 + .2 * p, -2.1 + .25 * p, .74), (0, 0, .50), (0, -.1, .53))
+        p = i / 29; t.rotation_euler = (0, math.radians(-10), math.radians(180 - 34 + 24 * p)); mira(c, (-.15 + .2 * p, -2.1 + .25 * p, .74), (.02, 0, .50), (-.05, -.1, .57))
         l.location = (-3.4 + 2.9 * suave(p), -1.7, 1.5); l.rotation_euler = (Vector((0, 0, .5)) - l.location).to_track_quat("-Z", "Y").to_euler()
     return f
 def giro():
-    nada(); t = telefono_pro(k=1.1); c = camara(60); ANIM.extend((c, t))
+    nada(); t = modelo("ip17", "iphone.png", 1.1); c = camara(60); ANIM.extend((c, t))
     tira((-2.2, -1.6, .2), (0, 0, 0), .35, 3.4, 60); tira((2.2, -1.2, .2), (0, 0, 0), .35, 3.4, 60, (165, 200, 255)); tira((0, -3.5, 3), (0, 0, 0), 2.5, .5, 26); tira((0, 2.5, 1.5), (0, 0, 0), 3, .4, 60)
     def f(i):
         p = max(0, min(1, i / 36)); q = 1 - (1 - p) ** 3.2; u = i / 59
@@ -231,7 +231,84 @@ def marca(c):
     bpy.context.view_layer.update(); s = next(o for o in bpy.data.objects if o.name.startswith("pantalla")); xs = [w2c(sc, c, s.matrix_world @ v.co) for v in s.data.vertices]
     json.dump([min(v.x for v in xs), 1 - max(v.y for v in xs), max(v.x for v in xs), 1 - min(v.y for v in xs)], open(OUT / "pantalla.json", "w"))
 
-f = dict(canto=canto, lente=lente, fila=fila, giro=giro, tel=solo("tel"), frontal=solo("frontal"), tab=solo("tab"), lap=solo("lap"), heroe=heroe, frente=frente, cero=cero, equipos=equipos)[A.escena]()
+# ---- Familias de producto: formas y cámaras propias de cada línea, sin logotipos --------------
+ARO = mat("aro_", (160, 170, 186), .18, 1.0); LAZUL = mat("lz", (8, 13, 40), .05, .4, 1); LVIOL = mat("lv", (26, 13, 44), .05, .4, 1); FLASH = mat("fl", (250, 240, 214), .3)
+def ojo(g, x, z, r, y, aro=ARO):
+    for q, dep, m, dy in ((1, .022, aro, 0), (.86, .023, NEGRO, .0012), (.58, .024, LAZUL, .0018), (.38, .025, LVIOL, .0024), (.18, .026, NEGRO, .003)):
+        losa("lente", 2 * r * q, 2 * r * q, dep, r * q * .999, m, g, .003, (x, y + dy, z))
+MODELOS = {  # cuerpo (espalda), metal, radio de esquina, rugosidad
+    "ip16": ((196, 170, 142), (176, 148, 120), .125), "ip17": ((214, 92, 28), (226, 104, 40), .125), "ip18": ((92, 16, 34), (112, 26, 46), .125),
+    "s25": ((126, 140, 160), (120, 130, 146), .07), "s26": ((70, 62, 128), (92, 84, 150), .085),
+    "a10": ((178, 24, 34), (190, 40, 48), .10), "a15": ((28, 40, 78), (52, 66, 104), .095), "a17": ((112, 158, 206), (132, 172, 212), .095)}
+def modelo(kind, tex=None, k=1.1):
+    esp, met, R = MODELOS[kind]; w, h, d = .78, 1.63, .084; ip, eco = kind[:2] == "ip", kind[0] == "a"; g = vacio()
+    M = mat("m" + kind, met, .30 if ip else .24, 1.0 if not eco else .2); E = mat("e" + kind, esp, .36 if ip else .28, .5 if ip else .35, .15 if ip else .35)
+    if kind in ("ip17", "ip18"): E = mat("e" + kind, met, .34, .85)
+    losa("cuerpo", w, h, d, R, M, g, .016); losa("cristal", w - .018, h - .018, .012, R - .008, NEGRO, g, .004, (0, -d / 2 + .002, 0)); losa("espalda", w - .016, h - .016, .012, R - .008, E, g, .004, (0, d / 2 - .002, 0))
+    b = .044 if not eco else .064; pw = w - b; ph = h - b - (.03 if eco else 0); plano("pantalla", pw, ph, pantalla("pt" + kind, tex, k), g, (0, -d / 2 - .0050, 0), r=R - .024)
+    for z0, l in ((.34, .2), (.10, .11)): losa("boton", .02, l, .03, .009, M, g, .004, (w / 2 + .001, 0, z0))
+    y = d / 2; t = h / 2
+    if kind in ("ip17", "ip18"):
+        losa("meseta", w - .035, .44, .05, .115, M, g, .016, (0, y + .012, t - .245)); losa("panel", w - .10, .92, .012, .07, mat("pn" + kind, esp, .42, .25, .2), g, .003, (0, y + .0015, -.25))
+        for x, z in ((.265, t - .145), (.265, t - .345), (.07, t - .245)): ojo(g, x, z, .092, y + .040)
+        losa("flash", .05, .05, .02, .024, FLASH, g, .003, (-.27, y + .030, t - .145)); losa("lidar", .05, .05, .02, .024, NEGRO, g, .003, (-.27, y + .030, t - .345))
+    elif kind == "ip16":
+        losa("modulo", .47, .47, .045, .12, E, g, .012, (.125, y + .010, t - .27))
+        for x, z in ((.235, t - .165), (.235, t - .375), (.03, t - .27)): ojo(g, x, z, .092, y + .034)
+        losa("flash", .05, .05, .02, .024, FLASH, g, .003, (.03, y + .024, t - .115)); losa("lidar", .05, .05, .02, .024, NEGRO, g, .003, (.03, y + .024, t - .425))
+    elif kind in ("s25", "s26"):
+        zs = (t - .175, t - .40, t - .625)
+        if kind == "s26": losa("isla", .235, .70, .035, .115, M, g, .010, (.235, y + .010, zs[1]))
+        for z in zs: ojo(g, .235, z, .092, y + (.030 if kind == "s26" else .012), NEGRO if kind == "s25" else ARO)
+        ojo(g, .055, zs[1] + .03, .052, y + .004); losa("flash", .05, .05, .02, .024, FLASH, g, .003, (.055, y + .002, zs[0] + .02))
+    else:
+        zs = {"a17": (t - .165, t - .335, t - .505), "a15": (t - .165, t - .375, t - .585), "a10": (t - .16,)}[kind]
+        if kind == "a17": losa("isla", .19, .56, .03, .094, mat("is17", (70, 104, 144), .3, .5), g, .008, (.245, y + .008, zs[1]))
+        for z in zs: ojo(g, .245, z, .066 if kind == "a17" else .078, y + (.022 if kind == "a17" else .008))
+        losa("flash", .045, .045, .02, .021, FLASH, g, .003, (.09, y + .002, zs[0]))
+    return g
+def plegable():
+    """Abierto como libro, con una sola foto que cruza el pliegue."""
+    g = vacio(); w, h, d = .82, 1.19, .056; m = mat("pl", (206, 208, 214), .24, 1.0); img = pantalla("plp", "plegable.png", 1.1)
+    for s in (-1, 1):
+        t = vacio((0, 0, 0), (0, 0, s * 9), g)          # las hojas giran hacia el espectador
+        losa("cuerpo", w, h, d, .10, m, t, .012, (s * w / 2, 0, 0)); losa("cr", w - .014, h - .016, .008, .095, NEGRO, t, .003, (s * w / 2, -d / 2 + .001, 0))
+        p = plano("pantalla", w - .018, h - .05, img, t, (s * (w / 2 - .008), -d / 2 - .0045, 0), r=.0)
+        for l in p.data.uv_layers[0].data: l.uv = (l.uv[0] / 2 + (.5 if s > 0 else 0), l.uv[1])
+    return g
+def tele():
+    g = vacio(); w, h = 3.5, 1.99; losa("marco", w, h, .06, .02, mat("tv", (20, 21, 24), .3, .8), g, .006, (0, 0, 1.25))
+    plano("pantalla", w - .03, h - .035, pantalla("tvp", "tele.png", 1.15), g, (0, -.036, 1.255), r=.012)
+    for x in (-1.15, 1.15): caja("pie", .05, .62, .03, mat("pie", (40, 42, 48), .3, .9), g, (x, 0, .02), .008); caja("pie2", .05, .05, .24, mat("pie", (40, 42, 48), .3, .9), g, (x, 0, .13), .008)
+    return g
+def buds():
+    """Estuche abierto con dos audífonos inalámbricos."""
+    g = vacio(); m = mat("blanco", (238, 240, 244), .16, 0, .6); gris = mat("rej", (60, 62, 68), .5, .6)
+    losa("estuche", 1.30, .86, .52, .33, m, g, .20, (0, 0, .43)); losa("hueco", 1.0, .30, .02, .149, gris, g, .004, (0, 0, .858)).rotation_euler = (0, 0, 0)
+    t = vacio((0, .24, .86), (-62, 0, 0), g); losa("tapa", 1.30, .44, .52, .21, m, t, .20, (0, -.22, .20))
+    def esf(r, loc, sc_, mm, p):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=r, location=(0, 0, 0)); o = bpy.context.object; bpy.ops.object.shade_smooth(); o.parent = p; o.location = loc; o.scale = sc_; o.data.materials.append(mm); return o
+    for s in (-1, 1):
+        a = vacio((s * .30, -.02, 1.22), (0, s * 8, s * 18), g)
+        esf(.165, (0, 0, .16), (1, .9, 1), m, a); esf(.10, (-s * .13, -.07, .17), (1, .9, 1), gris, a); losa("tallo", .115, .56, .115, .056, m, a, .055, (s * .045, 0, -.12)); losa("punta", .09, .03, .09, .0149, gris, a, .004, (s * .045, 0, -.40))
+    return g
+def familia():
+    nada(); mundo((235, 240, 250), .4); c = camara(60)
+    tira((-3, -2.6, 3), (0, 0, 0), 2, 2, 90).visible_glossy = False; tira((3, -2, 1), (0, 0, 0), 1, 3, 60, (225, 236, 255)); tira((-2.3, -2.5, 1.5), (0, 0, .3), .28, 2.6, 7); tira((-1.6, 3.2, 2.4), (0, 0, .2), 1.6, 3, 110); tira((2.4, 2.6, 0), (0, 0, 0), .5, 3, 40)
+def prod(kind):
+    def g():
+        familia(); c = sc.camera
+        def f(i):
+            z = 0
+            if kind == "duo": o = plegable(); mira(c, (0, -5.4, .5), (0, -.1, 0))
+            elif kind == "tele": o = tele(); o.rotation_euler = (0, 0, math.radians(-14)); mira(c, (0, -13.2, 1.7), (0, 0, 1.2))
+            elif kind == "buds": o = buds(); o.rotation_euler = (0, 0, math.radians(-16)); mira(c, (0, -6.6, 2.0), (0, 0, .78))
+            else: o = modelo(kind); o.rotation_euler = (0, 0, math.radians(180 - 20)); mira(c, (0, -5, 0), (0, 0, 0))
+        return f
+    return g
+PROD = {k: prod(k) for k in (*MODELOS, "duo", "tele", "buds")}
+
+f = dict(**PROD, canto=canto, lente=lente, fila=fila, giro=giro, tel=solo("tel"), frontal=solo("frontal"), tab=solo("tab"), lap=solo("lap"), heroe=heroe, frente=frente, cero=cero, equipos=equipos)[A.escena]()
 r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, A.res
 cy = sc.cycles; cy.device = "CPU"; cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"
 cy.max_bounces = 6; cy.diffuse_bounces = 2; cy.glossy_bounces = 4; cy.transmission_bounces = 2; cy.sample_clamp_indirect = 4; cy.caustics_reflective = False; r.use_persistent_data = True

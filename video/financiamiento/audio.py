@@ -2,7 +2,7 @@
 import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-SR, DUR, B = 48000, 24, .5
+SR, DUR, B = 48000, 30, .5
 rng = np.random.default_rng(12)
 mus, fx = np.zeros((SR * DUR + SR * 3, 2)), np.zeros((SR * DUR + SR * 3, 2))
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -37,17 +37,17 @@ def boom():
     t = T(1.1); return np.sin(2*np.pi*(42*t + 7*(1-np.exp(-t*14))))*np.exp(-t*3.6)
 
 # acordes por compás de 2 s: C  G  Am F | (pausa) F  G  C
-prog = [(48,[60,64,67,72]),(45,[60,64,69,72]),(48,[60,64,67,72]),(43,[59,62,67,71]),(45,[60,64,69,72]),(41,[60,65,69,72]),
+prog = [(48,[60,64,67,72]),(43,[59,62,67,71]),(45,[60,64,69,72]),(48,[60,64,67,72]),(45,[60,64,69,72]),(48,[60,64,67,72]),(43,[59,62,67,71]),(45,[60,64,69,72]),(41,[60,65,69,72]),
         (41,[57,60,65,69]),(43,[59,62,67,74]),(41,[60,65,69,72]),(43,[59,62,67,74]),(48,[60,64,67,72]),(48,[60,64,67,72])]
 rif = [0,3,6,8,11,14]
 for b, (root, ch) in enumerate(prog):
-    t0 = b*2; last = b == 11
+    t0 = b*2; last = b == 14
     put(mus, pad([m for m in ch], 2.3), t0, .10)
     if not last:
         for j, s in enumerate(rif):
-            if b == 6 and s > 6: continue
+            if b == 10 and s > 6: continue
             put(mus, marimba(ch[(j*2+b) % 4] + 12), t0 + s*.125, .20, (-.35, .35)[j % 2])
-    if b == 6:
+    if b == 10:
         put(mus, bass(root, .9), t0, .3)
         put(mus, kick(), t0, .5); put(mus, kick(), t0+.5, .5)
     elif not last:
@@ -55,22 +55,20 @@ for b, (root, ch) in enumerate(prog):
         for q in range(4): put(mus, kick(), t0+q*B, .62)
         for s in (3,6,11,14): put(mus, snare(), t0+s*.125, .22, .08)
         for s in range(16): put(mus, guira(.05 if s % 4 else .09), t0+s*.125, .10 if s % 2 else .06, -.25)
-for j, m in enumerate((60, 64, 67, 72, 76)): put(mus, marimba(m + 12, 1.8), 22 + j*.0625, .2, (j-2)*.2)
-put(mus, bass(36, 1.6), 22, .32); put(mus, kick(), 22, .6)
+for j, m in enumerate((60, 64, 67, 72, 76)): put(mus, marimba(m + 12, 1.8), 28 + j*.0625, .2, (j-2)*.2)
+put(mus, bass(36, 1.6), 28, .32); put(mus, kick(), 28, .6)
 
-for t, g in ((0, .4), (1, .4), (2.55, .5), (4, .35), (6, .45), (8, .6)): put(fx, boom(), t, g)
-put(fx, whoosh(.5, .3), 0, .28); put(fx, whoosh(.5, .9), .5, .34); put(fx, whoosh(.5, .9), 1.5, .34); put(fx, whoosh(.9, .65, 200, 3000), 2.0, .46); put(fx, whoosh(.5, .9), 3.5, .3)
-put(fx, whoosh(1.1, .25, 250, 2600), 4.0, .36); put(fx, whoosh(.5, .9), 5.5, .34); put(fx, whoosh(1.6, .5, 500, 5000), 6.1, .22); put(fx, whoosh(.5, .9), 7.5, .40)
-put(fx, click(1300), 8.5, .24); put(fx, whoosh(.6, .4, 250, 2600), 9.15, .34)
+for t, g in ((0, .4), (1, .4), (2.55, .5), (4, .35), (6, .5), (7.5, .4), (9, .5), (10.5, .4), (12, .35), (13, .35), (14, .35), (15, .6), (20, .6), (22, .4), (25, .5)): put(fx, boom(), t, g)
+for t, g in ((.5, .34), (1.5, .34), (5.5, .36), (7, .26), (8.5, .3), (10, .26), (11.5, .3), (14.5, .4), (19.5, .4), (21.5, .34), (24.5, .4)): put(fx, whoosh(.5, .9), t, g)
+put(fx, whoosh(.5, .3), 0, .28); put(fx, whoosh(.9, .65, 200, 3000), 2.0, .46); put(fx, whoosh(1.1, .25, 250, 2600), 4.0, .36)
+for t in (6.0, 6.06, 6.12, 9.0, 9.06, 10.5, 10.56, 10.62, 12.0, 12.06, 22.0, 22.05, 22.1, 22.16, 22.2, 22.25): put(fx, click(1300 + 900*(t % .5)), t + .2, .16, np.sin(t*40)*.4)   # cada equipo al caer
+for j, t in enumerate((12, 13, 14)): put(fx, whoosh(.3, .2, 500, 4200), t, .3, (-.4, .4, 0)[j])
+put(fx, click(1300), 15.5, .24); put(fx, whoosh(.6, .4, 250, 2600), 16.15, .34); put(fx, click(1300), 20.5, .24); put(fx, click(1500), 23, .24)
 esc = [60,62,64,67,69,72,74,76,79,81,84,86]                 # una nota por cuota
 for k, t in enumerate([6.0,6.5,6.875,7.25,7.5,7.75,7.875,8.0,8.125,8.25,8.375,8.5]):
-    t += 4
+    t += 11
     put(fx, marimba(esc[k] + 12, .7), t, .30, -.5 + k/11); put(fx, whoosh(.22, .3, 900, 5000), t, .14, .3 if k % 2 == 0 else -.3)
-put(fx, whoosh(.5, .9), 12.5, .40); put(fx, boom(), 13, .6); put(fx, click(1300), 13.5, .24); put(fx, whoosh(.5, .9), 14.5, .34)
-for j, t in enumerate((15, 15.5, 16)): put(fx, boom(), t, .3); put(fx, whoosh(.3, .2, 500, 4200), t, .3, (-.4, .4, 0)[j])
-put(fx, whoosh(.5, .4, 250, 2600), 16.4, .34); put(fx, boom(), 16.5, .4); put(fx, click(1500), 17.5, .24)
-put(fx, whoosh(.5, .9), 18.5, .40); put(fx, boom(), 19, .5)
-put(fx, marimba(84, .8), 20.0, .22, -.2); put(fx, marimba(91, .9), 20.125, .22, .2)
+put(fx, marimba(84, .8), 26.0, .22, -.2); put(fx, marimba(91, .9), 26.125, .22, .2)
 
 ir = rng.normal(size=(int(.9*SR), 2)) * np.exp(-np.arange(int(.9*SR))/SR*7)[:, None]
 ir = np.stack([filt(ir[:, c], [350, 6000], "band") for c in (0, 1)], 1); ir /= np.sqrt((ir**2).sum(0))
