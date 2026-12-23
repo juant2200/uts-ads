@@ -10,8 +10,9 @@ import lettering as lt
 from stage import phase, travel, arrive, settle, mix, zoom
 
 # ---- Textos y datos editables ------------------------------------------------
-CUOTA, N = 999, 12                          # ejemplo ilustrativo
-PRECIO = CUOTA * N
+PRECIO, N = 35000, 12                       # ejemplo ilustrativo: precio promedio
+CUOTA = -(-PRECIO // N)                     # redondeada al peso; la última cuota ajusta la diferencia
+def cuota(k): return CUOTA if k < N - 1 else PRECIO - CUOTA * (N - 1)
 TELEFONO = "829-385-1245"
 FECHAS = ["15 ENE", "30 ENE", "15 FEB", "28 FEB", "15 MAR", "30 MAR",
           "15 ABR", "30 ABR", "15 MAY", "30 MAY", "15 JUN", "30 JUN"]

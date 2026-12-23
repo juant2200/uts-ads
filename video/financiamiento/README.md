@@ -22,4 +22,4 @@ mkdir -p texturas cuadros && python pantallas.py texturas
 - Logo: extraído del banner de United Mobile (`logo.py`).
 - `vendor/`: módulos de [Cinetic Studio](https://github.com/Leonxlnx/cinetic), licencia MIT (`vendor/LICENSE.txt`).
 - Tipografía: Inter, SIL Open Font License 1.1.
-- Condiciones: tomadas de `index.html`. RD$ 999 x 12 = RD$ 11,988 es un ejemplo ilustrativo.
+- Condiciones: tomadas de `index.html`. El equipo de RD$ 35,000 es un ejemplo ilustrativo: 11 cuotas de RD$ 2,917 y una última de RD$ 2,913.

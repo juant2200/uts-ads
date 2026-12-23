@@ -61,7 +61,7 @@ def interfaz(c, t):
     vidrio(c, 40, y, 640, 340, 48, e, .74)
     text(c, "Te queda por pagar", 360, y + 76, 38, SOFT, e, "Medium")
     b = 1 + .06 * (1 - phase(t, TICKS[n - 1], TICKS[n - 1] + .2)) if n else 1
-    c.save(); c.translate(360, y + 208); c.scale(b, b); text(c, rd(PRECIO - CUOTA * n), 0, 0, 96, (8, 128, 60) if n == N else NAVY, e, tn=True); c.restore()
+    c.save(); c.translate(360, y + 208); c.scale(b, b); text(c, rd(max(0, PRECIO - CUOTA * n)), 0, 0, 96, (8, 128, 60) if n == N else NAVY, e, tn=True); c.restore()
     for k in range(N):
         p = phase(t, TICKS[k], TICKS[k] + .14); x = 84 + k * 46.6
         c.drawRRect(rr(x, y + 262, 38, 16, 8), paint(col((178, 190, 208), SKY, p), e))
@@ -77,7 +77,7 @@ def interfaz(c, t):
         c.drawRRect(rr(66, yy + 36, 90, 90, 24), paint(SKY, a)); check(c, 111, yy + 81, 23, phase(t, TICKS[k] + .06, TICKS[k] + .26) if a > .2 else 0, WHITE, 9)
         d, m = FECHAS[k].split()
         text(c, "Nómina", 182, yy + 70, 38, NAVY, a, "Bold", 0); text(c, f"{d} {m.lower()}", 652, yy + 68, 30, SOFT, a, "Medium", 1)
-        text(c, f"Cuota {k + 1} de {N}", 182, yy + 118, 34, SOFT, a, "Medium", 0); text(c, "− " + rd(CUOTA), 652, yy + 120, 40, NAVY, a, "Bold", 1, True)
+        text(c, f"Cuota {k + 1} de {N}", 182, yy + 118, 31, SOFT, a, "Medium", 0); text(c, "− " + rd(cuota(k)), 652, yy + 120, 37, NAVY, a, "Bold", 1, True)
         c.restore()
     c.restore(); c.drawRRect(rr(250, 1570, 220, 8, 4), paint(WHITE, .95))
 
@@ -107,7 +107,7 @@ def t_giro(c, t, i):
     golpe(c, "Estrena celular.", 306, 118, t, 2.62, 3.8)
 def t_precio(c, t, i):
     fondo(c, True); u = suave(phase(t, 5.22, 5.62)); c.save(); c.translate(0, -1500 * u)
-    golpe(c, rd(CUOTA), 960, 222, t, 4, grad=AZUL, z0=1.8, d=.42); golpe(c, "por quincena.", 1100, 118, t, 4.5, color=TINTA)
+    golpe(c, rd(CUOTA), 960, 200, t, 4, grad=AZUL, z0=1.8, d=.42); golpe(c, "por quincena.", 1100, 118, t, 4.5, color=TINTA)
     golpe(c, f"Ejemplo: equipo de {rd(PRECIO)}", 1204, 42, t, 4.75, color=GRIS, face="Medium", z0=1.05); c.restore()
 @lru_cache(1)
 def rect(): return json.load(open(KEYS / "pantalla.json"))

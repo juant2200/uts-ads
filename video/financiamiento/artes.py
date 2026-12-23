@@ -12,7 +12,7 @@ def t(c, s, y, size, color=WHITE, grad=None, face="Bold"): golpe(c, s, y, size, 
 APR = "Para empleados con 6 meses o más en empresas aliadas."
 
 def precio(c):
-    fondo(c, True); placa_logo(c); t(c, "Estrena celular.", 390, 92, TINTA); t(c, rd(CUOTA), 590, 212, grad=AZUL); t(c, "por quincena.", 700, 96, TINTA)
+    fondo(c, True); placa_logo(c); t(c, "Estrena celular.", 390, 92, TINTA); t(c, rd(CUOTA), 590, 200, grad=AZUL); t(c, "por quincena.", 700, 96, TINTA)
     pinta(c, "tel", y=1130, z=.72, sombra=.28)
     pie(c, [f"Ejemplo: equipo de {rd(PRECIO)} en {N} quincenas. Sujeto a aprobación.", APR], True)
 def cero(c):
