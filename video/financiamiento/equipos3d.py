@@ -195,7 +195,7 @@ def macros():
     def f(i):
         k, p = min(3, i // 15), (i % 15) / 14; [setattr(o, "location", (0, 0, 0) if n == k else (0, 0, -300 - 9 * n)) for n, o in enumerate(A_)]; t = A_[k]
         if k == 0: t.rotation_euler = rad(0, -8, 180 - 30 + 12 * p); mira(c, (.10 - .20 * p, -1.75, .74), (-.12, 0, .56), (-.12, -.09, .58)); env(-70 + 60 * p)
-        if k == 1: t.rotation_euler = rad(6, 14, -66 + 12 * p); mira(c, (.42, -1.7, .10 + .26 * p), (.10, 0, .20 + .10 * p), (.16, -.22, .2)); env(20 + 70 * p)
+        if k == 1: t.rotation_euler = rad(6, 14, -66 + 12 * p); mira(c, (.42, -1.7, .10 + .26 * p), (.10, 0, .20 + .10 * p), (.16, -.22, .2)); env(14 + 32 * p)
         if k == 2: t.rotation_euler = rad(0, 12, 180 + 28 - 14 * p); mira(c, (-.05, -1.7, .92 - .30 * p), (-.16, 0, .50 - .10 * p), (-.2, -.09, .45)); env(-20 - 70 * p)
         if k == 3: t.rotation_euler = rad(-10, -16, 32 - 14 * p); mira(c, (-.25 + .20 * p, -1.8, .82), (.02, 0, .50), (0, -.05, .55)); env(60 * p)
     return f
