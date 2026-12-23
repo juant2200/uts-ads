@@ -62,15 +62,12 @@ put(mus, bass(36, 1.6), 18, .32); put(mus, kick(), 18, .6)
 put(fx, whoosh(.5, .3), 0, .28)
 for j in range(4): put(fx, click(1300+250*j), 1.0+j*.03, .28, (j-1.5)*.3)
 put(fx, boom(), 1.0, .3)
-put(fx, whoosh(1.0, .45), 1.85, .34, -.1)
-for k in range(12): put(fx, click(1500+60*k), 1.95+.042*k+.5, .11, -.4 if k % 2 == 0 else .4)
-put(fx, whoosh(.6, .7, 250, 2200), 4.8, .30)
+put(fx, whoosh(.6, .75, 250, 2600), 3.55, .36)
 esc = [60,62,64,67,69,72,74,76,79,81,84,86]                 # una nota por cuota
 for k, t in enumerate([6.0,6.5,6.875,7.25,7.5,7.75,7.875,8.0,8.125,8.25,8.375,8.5]):
     put(fx, marimba(esc[k] + 12, .7), t, .30, -.5 + k/11); put(fx, whoosh(.22, .3, 900, 5000), t, .14, .3 if k % 2 == 0 else -.3)
-put(fx, whoosh(.5, .85), 8.95, .35); put(fx, boom(), 9.38, .45)
-put(fx, whoosh(.85, .8, 200, 2600), 11.0, .42); put(fx, boom(), 11.95, .30)
-for t in (13.0, 13.75): put(fx, whoosh(.3, .4, 700, 4000), t, .2); put(fx, click(1100), t+.2, .2)
+put(fx, whoosh(.5, .85), 8.58, .35); put(fx, boom(), 9.0, .5)
+put(fx, whoosh(.7, .8, 200, 2600), 11.24, .42); put(fx, boom(), 11.8, .30)
 put(fx, whoosh(.6, .8), 14.5, .36); put(fx, boom(), 15.05, .34)
 put(fx, marimba(84, .8), 16.0, .22, -.2); put(fx, marimba(91, .9), 16.125, .22, .2)
 

@@ -10,8 +10,8 @@ import lettering as lt
 from stage import phase, travel, arrive, settle, mix, zoom
 
 # ---- Textos y datos editables ------------------------------------------------
-PRECIO, N = 24000, 12                       # ejemplo ilustrativo
-CUOTA = PRECIO // N
+CUOTA, N = 999, 12                          # ejemplo ilustrativo
+PRECIO = CUOTA * N
 TELEFONO = "829-385-1245"
 FECHAS = ["15 ENE", "30 ENE", "15 FEB", "28 FEB", "15 MAR", "30 MAR",
           "15 ABR", "30 ABR", "15 MAY", "30 MAY", "15 JUN", "30 JUN"]
