@@ -239,7 +239,7 @@ def ojo(g, x, z, r, y, aro=ARO):
 MODELOS = {  # cuerpo (espalda), metal, radio de esquina, rugosidad
     "ip16": ((196, 170, 142), (176, 148, 120), .125), "ip17": ((214, 92, 28), (226, 104, 40), .125), "ip18": ((92, 16, 34), (112, 26, 46), .125),
     "s25": ((126, 140, 160), (120, 130, 146), .07), "s26": ((70, 62, 128), (92, 84, 150), .085),
-    "a10": ((178, 24, 34), (190, 40, 48), .10), "a15": ((28, 40, 78), (52, 66, 104), .095), "a17": ((112, 158, 206), (132, 172, 212), .095)}
+    "a15": ((28, 40, 78), (52, 66, 104), .095), "a17": ((112, 158, 206), (132, 172, 212), .095)}
 def modelo(kind, tex=None, k=1.1):
     esp, met, R = MODELOS[kind]; w, h, d = .78, 1.63, .084; ip, eco = kind[:2] == "ip", kind[0] == "a"; g = vacio()
     M = mat("m" + kind, met, .30 if ip else .24, 1.0 if not eco else .2); E = mat("e" + kind, esp, .36 if ip else .28, .5 if ip else .35, .15 if ip else .35)
@@ -262,7 +262,7 @@ def modelo(kind, tex=None, k=1.1):
         for z in zs: ojo(g, .235, z, .092, y + (.030 if kind == "s26" else .012), NEGRO if kind == "s25" else ARO)
         ojo(g, .055, zs[1] + .03, .052, y + .004); losa("flash", .05, .05, .02, .024, FLASH, g, .003, (.055, y + .002, zs[0] + .02))
     else:
-        zs = {"a17": (t - .165, t - .335, t - .505), "a15": (t - .165, t - .375, t - .585), "a10": (t - .16,)}[kind]
+        zs = {"a17": (t - .165, t - .335, t - .505), "a15": (t - .165, t - .375, t - .585)}[kind]
         if kind == "a17": losa("isla", .19, .56, .03, .094, mat("is17", (70, 104, 144), .3, .5), g, .008, (.245, y + .008, zs[1]))
         for z in zs: ojo(g, .245, z, .066 if kind == "a17" else .078, y + (.022 if kind == "a17" else .008))
         losa("flash", .045, .045, .02, .021, FLASH, g, .003, (.09, y + .002, zs[0]))

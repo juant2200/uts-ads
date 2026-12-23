@@ -113,7 +113,7 @@ def lote(c, t, a, titulo, sub, items, y=1080, z=1.0, claro=False, y0=390, size=1
 def t_iphone(c, t, i): lote(c, t, 0, "iPhone", "y sus versiones", (("ip16", "16 Pro Max", 196, 0, .67), ("ip17", "17 Pro Max", 540, 0, .67), ("ip18", "18 Pro Max", 884, 0, .67)), ly=1490)
 def t_duo(c, t, i): lote(c, t, 0, "iPhone Duo", "El plegable", (("duo", "", 540, 0, 1),), y=1080, z=1.04)
 def t_galaxy(c, t, i): lote(c, t, 0, "Galaxy", "La línea Ultra", (("s25", "S25 Ultra", 295, 0, .90), ("s26", "S26 Ultra", 785, 0, .90)), ps=58, y=1060, ly=1640)
-def t_galaxya(c, t, i): lote(c, t, 0, "Galaxy A", "Los más económicos", (("a10", "A10", 196, 0, .67), ("a15", "A15", 540, 0, .67), ("a17", "A17", 884, 0, .67)), claro=True, ps=60, ly=1500)
+def t_galaxya(c, t, i): lote(c, t, 0, "Galaxy A", "Los más económicos", (("a15", "A15", 295, 0, .90), ("a17", "A17", 785, 0, .90)), claro=True, ps=64, y=1060, ly=1640)
 def t_mac(c, t, i): lote(c, t, 0, "MacBook + iPad", "", (("lap", "", 610, -70, 1.0), ("tab", "", 290, 150, .56)), claro=True, size=128)
 def t_buds(c, t, i): lote(c, t, 0, "Audífonos", "", (("buds", "", 540, 0, 1),), z=1.12, claro=True, size=170)
 def t_tele(c, t, i): lote(c, t, 0, "Smart TV", "Samsung · Hyundai · TCL", (("tele", "", 540, 0, 1),), z=1.16, claro=True)
