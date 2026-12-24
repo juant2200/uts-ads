@@ -9,7 +9,6 @@ ag.foto = foto
 def tomaf(c, k, cx, cy, z, dib): z = max(z, W / 768); mx = 540 / z; estacion(c, k, min(768 - mx, max(mx, cx)), min(1640 - 960 / z, max(960 / z, cy)), z, dib)
 def pulso(t, t0, f=.018): u = round((t + t0) * FPS) / FPS; return 1 + f * np.exp(-((u / NG + 1e-6) % 1) * 5)          # empuje de cámara en cada golpe de bombo
 def arte(c, n):
-    if n == "puntacana": c.drawRect(sk.Rect.MakeWH(W, HH), paint(WHITE)); return ag.logo_en(c, pieza("logo-puntacana.png"), 540, 930, 860)          # su logo sobre blanco
     p = G / f"assets/clientes/limpio-{n}.jpg"
     if p.exists(): c.drawImageRect(pieza(p.name), sk.Rect.MakeWH(W, HH), SO)
     else: arte_cliente(c, n)
@@ -70,12 +69,12 @@ def e_publico(c, t, i):
         a = .25 + NG / 2 * k; q = settle(t, a, a + .45); o = phase(t, a, a + .1); y = 660 + 250 * k
         if o <= 0: continue
         c.save(); c.translate((1 - q) * (700 if k % 2 else -700), 0); tarjeta(c, 80, y, 920, 212, o, 34); c.drawCircle(206, y + 106, 68, paint(AZ, o)); icono(c, ic, 206, y + 106, 82, WHITE, o, 1.7); text(c, s, 318, y + 124, 54, WHITE, o, "Bold", 0); c.restore()
-CLI = (("WENDY'S", "wendys"), ("GRUPO PUNTACANA", "puntacana"), ("VISTACANA", "vistacana"), ("UNITED PETROLEUM", "united-petroleum"), ("UNITED MOBILE", "um-credito"), ("IMAGINE", "imagine"), ("CARGEX", "cargex"), ("SUNRISE VILLAGE", "sunrise"), ("METALES LENDIAN", "lendian"), ("GOR GOLF CART RIDE", "gor"), ("JJMS MULTISERVICE", "jjms"))
-DCL = 1.5 * NG; NCL = len(CLI) + 1                                              # cada cliente sale una sola vez; el último turno es para TU MARCA
+CLI = (("WENDY'S", "wendys"), ("VISTACANA", "vistacana"), ("UNITED PETROLEUM", "united-petroleum"), ("UNITED MOBILE", "um-credito"), ("IMAGINE", "imagine"), ("CARGEX", "cargex"), ("SUNRISE VILLAGE", "sunrise"), ("METALES LENDIAN", "lendian"), ("GOR GOLF CART RIDE", "gor"), ("JJMS MULTISERVICE", "jjms"))
+DCL = 1.5 * NG; NCL = len(CLI) + 1                                              # cada cliente sale una sola vez; el último turno, el doble de largo, es para TU MARCA
 def e_clientes(c, t, i):
-    """Cada cliente una vez, con su diseño quieto y sin efectos: seis de día y cinco de noche; al final, ¿Y TU MARCA?"""
-    t = round(t * FPS) / FPS + 1e-6; n = min(NCL - 1, int(t / DCL)); u = t - n * DCL; fin = n == NCL - 1; nom, d = ("¿Y TU MARCA?", None) if fin else CLI[n]; dibuja = (lambda c: creativa(c, 0)) if fin else (lambda c: arte(c, d)); p = t / (NCL * DCL); g = pulso(t, 7.5 * CP, .014)
-    if n < 6: tomaf(c, "dia", 383, 768 - 8 * p, (1.80 + .10 * p) * g, dibuja)
+    """Cada cliente una vez, con su diseño quieto y sin efectos: cinco de día y cinco de noche; al final, ¿Y TU MARCA?"""
+    t = round(t * FPS) / FPS + 1e-6; n = min(NCL - 1, int(t / DCL)); u = t - n * DCL; fin = n == NCL - 1; nom, d = ("¿Y TU MARCA?", None) if fin else CLI[n]; dibuja = (lambda c: creativa(c, 0)) if fin else (lambda c: arte(c, d)); p = t / ((NCL + 1) * DCL); g = pulso(t, 7.5 * CP, .014)
+    if n < 5: tomaf(c, "dia", 383, 768 - 8 * p, (1.80 + .10 * p) * g, dibuja)
     else: tomaf(c, "noche", 330, 764 - 8 * p, (2.32 + .14 * p) * g, dibuja)
     sombra(c, 0, 600, 240, True); sombra(c, 1430, 1800, 235); text(c, "AQUÍ CABE LA TUYA" if fin else "NUESTROS CLIENTES", 540, 300, 58, WHITE, 1, "ExtraBold"); m = ink(nom, 100, "ExtraBold").path.computeTightBounds().width(); s = min(108, 100 * 930 / m); text(c, nom, 540, 300 + s * 1.12, s, CEL, 1, "ExtraBold"); w = 912 / NCL
     for k in range(NCL): x = 84 + w * k; c.drawRRect(rr(x + 4, 1800, w - 8, 10, 5), paint(WHITE, .25)); v = min(1, max(0, t / DCL - k)); v > .1 and c.drawRRect(rr(x + 4, 1800, (w - 8) * v, 10, 5), paint(AZ))

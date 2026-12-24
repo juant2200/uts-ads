@@ -1,4 +1,4 @@
-"""Publicaciones de GMP con las escenas de IA y el estilo del video (1080x1350 y 1080x1920): seis generales y una por cliente (11).  artes_estilo.py CARPETA [hoja_1350.png hoja_1920.png]"""
+"""Publicaciones de GMP con las escenas de IA y el estilo del video (1080x1350 y 1080x1920): seis generales y una por cliente.  artes_estilo.py CARPETA [hoja_1350.png hoja_1920.png]"""
 from anuncio_estilo import *
 from PIL import Image
 import unicodedata, re
@@ -41,9 +41,9 @@ def doble_escena(l1, l2, s1, s2, d1, d2, pie):
     return g
 def lista(c, H):
     y = base(H) - (76 if G2(H) else 58); s = 36 if G2(H) else 33
-    for k, q in enumerate(("Wendy's · Vistacana · United Petroleum", "Grupo Puntacana · United Mobile · Imagine", "Cargex · Sunrise Village · Lendian · GOR · JJMS")): text(c, q, 540, y + k * s * 1.36, s, WHITE, 1, "SemiBold")
+    for k, q in enumerate(("Wendy's · Vistacana · United Petroleum", "United Mobile · Imagine · Cargex · GOR", "Sunrise Village · Lendian · JJMS")): text(c, q, 540, y + k * s * 1.36, s, WHITE, 1, "SemiBold")
 def cliente_(n):
-    nom, d = CLI[n]; k = "dia" if n < 6 else "noche"
+    nom, d = CLI[n]; k = "dia" if n < 5 else "noche"
     def g(c, H):
         h, y = (890, 962) if G2(H) else (800, 752); p = totem(c, k, h, 540, y, lambda c: arte(c, d)); marco(c, H, p); m = ink(nom, 100, "ExtraBold").path.computeTightBounds().width(); q = 1 if G2(H) else .76; s = min(112 * q, 100 * 920 / m); y = 300 if G2(H) else 188
         text(c, "NUESTRO CLIENTE", 540, y, 56 * q, WHITE, 1, "ExtraBold"); text(c, nom, 540, y + 14 * q + s * 1.0, s, CEL, 1, "ExtraBold"); fila(c, H)
@@ -60,8 +60,8 @@ NOM = {"IMAGINE": "imagine-punta-cana"}
 PUB += [("clientes/gmp-cliente-" + NOM.get(x[0], clave(x[0])), cliente_(n)) for n, x in enumerate(CLI)]
 def pinta(f, H): global LISO; LISO = "" if G2(H) else "-liso"; s = sk.Surface.MakeRaster(sk.ImageInfo.Make(W, H, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType)); c = s.getCanvas(); c.clear(sk.ColorBLACK); f(c, H); return Image.fromarray(s.makeImageSnapshot().toarray(colorType=sk.kRGBA_8888_ColorType)).convert("RGB")
 if __name__ == "__main__":
-    o = Path(sys.argv[1]); (o / "clientes").mkdir(parents=True, exist_ok=True); hojas = {H: Image.new("RGB", (9 * 300, 2 * (H * 292 // 1080 + 8))) for H in (1350, 1920)}
+    o = Path(sys.argv[1]); (o / "clientes").mkdir(parents=True, exist_ok=True); hojas = {H: Image.new("RGB", (8 * 300, 2 * (H * 292 // 1080 + 8))) for H in (1350, 1920)}
     for n, (nom, f) in enumerate(PUB):
-        for H, hoja in hojas.items(): im = pinta(f, H); im.save(o / f"{nom}-1080x{H}.jpg", quality=95, subsampling=0, dpi=(72, 72)); q = im.resize((292, H * 292 // 1080), 1); hoja.paste(q, (n % 9 * 300, n // 9 * (q.height + 8)))
+        for H, hoja in hojas.items(): im = pinta(f, H); im.save(o / f"{nom}-1080x{H}.jpg", quality=95, subsampling=0, dpi=(72, 72)); q = im.resize((292, H * 292 // 1080), 1); hoja.paste(q, (n % 8 * 300, n // 8 * (q.height + 8)))
     pinta(lambda c, H: creativa(c, 0), 1920).save(o / "gmp-tu-marca-aqui-1080x1920.jpg", quality=95, subsampling=0, dpi=(72, 72))          # el diseño suelto, para las pantallas
     [h.save(p) for h, p in zip(hojas.values(), sys.argv[2:])]
