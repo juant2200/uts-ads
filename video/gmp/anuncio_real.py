@@ -5,6 +5,7 @@ def plano(c, k, u, cx0, cx1=None, z0=1.0, z1=1.05, dib=None, y=.5):
     """Foto a pantalla completa con cámara lenta; nunca deja ver el borde (ni la raya verde que traen algunas fotos)."""
     im = foto(k); w, h = im.width() / 2, im.height() / 2; base = max(W / (w - 10), HH / h); z = base * mix(z0, z1, u); mx, my = 540 / z, 960 / z; estacion(c, k, min(w - 5 - mx, max(mx + 5, mix(cx0, cx0 if cx1 is None else cx1, u))), min(h - my, max(my, h * y)), z, dib)
 def pie_suave(c, y0=1180, a=236): p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, y0), (0, HH)], [sk.Color(2, 5, 12, 0), sk.Color(2, 5, 12, int(a * .82)), sk.Color(2, 5, 12, a)], [0, .52, 1])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+def pie_firme(c, y0, y1, a=238, H=HH): p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, y0), (0, y1)], [sk.Color(2, 5, 12, 0), sk.Color(2, 5, 12, a)])); c.drawRect(sk.Rect.MakeXYWH(0, y0, W, H - y0), p)
 def linea(c, s, y, size, t, a, col=WHITE, face="SemiBold", x=84):
     o = phase(t, a, a + .28); q = arrive(t, a, a + .5)
     if o > 0: text(c, s, x, y + 26 * (1 - q), size, col, o, face, 0)
@@ -27,8 +28,9 @@ CLI = (("Cargex", "cargex", 455, None), ("Wendy's", "imagine", 470, "wendys"), (
 def r_clientes(c, t, i):
     """Un cliente por segundo; la foto entra deslizándose y se queda quieta."""
     n = min(9, int(t / DC)); u = t - n * DC; f = lambda n, u: (lambda nom, k, cx, d: plano(c, k, u, cx, cx, 1.0, 1.02, (lambda c: arte_cliente(c, d)) if d else None))(*CLI[n]); e = expo(min(1, u / .24)) if n else 1
-    if e < 1: c.save(); c.translate(-W * e, 0); f(n - 1, u + DC); c.restore()
-    c.save(); c.translate(W * (1 - e), 0); f(n, u); c.restore()
+    def tapa(k): CLI[k][1] == "cargex" and pie_firme(c, 1430, 1640)          # que el nombre no se monte sobre el letrero
+    if e < 1: c.save(); c.translate(-W * e, 0); f(n - 1, u + DC); tapa(n - 1); c.restore()
+    c.save(); c.translate(W * (1 - e), 0); f(n, u); tapa(n); c.restore()
     pie_suave(c, 1300); nom = CLI[n][0]; linea(c, "Nuestros clientes", 1690, 40, t, .1, CEL); linea(c, nom, 1784, min(88, 88 * 900 / ink(nom, 88, "SemiBold").path.computeTightBounds().width()), u, .06); g = 912 / 10
     for k in range(10): x = 84 + g * k; c.drawRect(sk.Rect.MakeXYWH(x, 1838, g - 10, 4), paint(WHITE, .28)); v = phase(t, k * DC, (k + 1) * DC); v and c.drawRect(sk.Rect.MakeXYWH(x, 1838, (g - 10) * v, 4), paint(CEL))
 def r_marca(c, t, i): plano(c, 4, sv(t, 3.2), 360, 420, 1.0, 1.05); pie_suave(c, 1080); raya(c, 1420, t, .12); linea(c, "5 pantallas en", 1530, 92, t, .15); linea(c, "United Petroleum", 1635, 92, t, .28, CEL); linea(c, "4 en Punta Cana", 1730, 44, t, .55, WHITE, "Medium"); linea(c, "1 en El Higüero, Santo Domingo", 1792, 44, t, .7, WHITE, "Medium")

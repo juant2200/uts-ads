@@ -10,13 +10,13 @@ def foto_fija(c, H, k, cx, dib=None, hasta=1150):
 def cierre(c, H, y0): p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, y0), (0, H)], [sk.Color(2, 5, 12, 0), sk.Color(2, 5, 12, 205), sk.Color(2, 5, 12, 242)], [0, .5, 1])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
 def fila(c, H): c.drawRect(sk.Rect.MakeXYWH(84, H - 116, 912, 2), paint(WHITE, .25)); text(c, "Cotiza tu espacio", 84, H - 58, 34, WHITE, 1, "SemiBold", 0); w = ink("@globalmedia.rd", 34, "SemiBold").path.computeTightBounds().width(); text(c, "@globalmedia.rd", 996 - w, H - 58, 34, CEL, 1, "SemiBold", 0)
 def general(k, cx, l1, l2, subs):
-    def f(c, H): foto_fija(c, H, k, cx, None, 868); n = len(subs); y = H - 150 - 54 * n; cierre(c, H, y - (420 if H > 1500 else 290)); c.drawRect(sk.Rect.MakeXYWH(84, y - 218, 88, 5), paint(CEL)); text(c, l1, 84, y - 116, 82, WHITE, 1, "SemiBold", 0); text(c, l2, 84, y - 22, 82, CEL, 1, "SemiBold", 0); [text(c, s, 84, y + 44 + 52 * j, 37, (222, 230, 242), 1, "Medium", 0) for j, s in enumerate(subs)]; fila(c, H)
+    def f(c, H): foto_fija(c, H, k, cx, None, 868); n = len(subs); y = H - 150 - 54 * n; cierre(c, H, y - (420 if H > 1500 else 290)); H < 1500 and pie_firme(c, y - 285, y - 190, 205, H); c.drawRect(sk.Rect.MakeXYWH(84, y - 218, 88, 5), paint(CEL)); text(c, l1, 84, y - 116, 82, WHITE, 1, "SemiBold", 0); text(c, l2, 84, y - 22, 82, CEL, 1, "SemiBold", 0); [text(c, s, 84, y + 44 + 52 * j, 37, (222, 230, 242), 1, "Medium", 0) for j, s in enumerate(subs)]; fila(c, H)
     return f
 def cliente_(n):
     nom, k, cx, d = CLI[n]
     def f(c, H):
         foto_fija(c, H, k, cx, (lambda c: arte_cliente(c, d)) if d else None); m = ink(nom, 84, "SemiBold").path.computeTightBounds().width()
-        if H > 1500: cierre(c, H, H - 470); text(c, "Nuestro cliente", 84, H - 240, 36, CEL, 1, "SemiBold", 0); text(c, nom, 84, H - 152, min(84, 84 * 900 / m), WHITE, 1, "SemiBold", 0); fila(c, H)
+        if H > 1500: k == "cargex" and pie_firme(c, 1430, 1640); cierre(c, H, H - 470); text(c, "Nuestro cliente", 84, H - 240, 36, CEL, 1, "SemiBold", 0); text(c, nom, 84, H - 152, min(84, 84 * 900 / m), WHITE, 1, "SemiBold", 0); fila(c, H)
         else: cierre(c, H, H - 210); q = "@globalmedia.rd"; text(c, nom, 60, H - 48, min(56, 84 * 610 / m), WHITE, 1, "SemiBold", 0); text(c, q, 1020 - ink(q, 34, "SemiBold").path.computeTightBounds().width(), H - 50, 34, CEL, 1, "SemiBold", 0)
     return f
 clave = lambda s: re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", s.lower().replace("'", "")).encode("ascii", "ignore").decode()).strip("-")
