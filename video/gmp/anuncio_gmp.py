@@ -64,7 +64,7 @@ def cliente(c, k, t=0):
 def ruleta(c, t, fs, d=.5):
     """Varios anuncios seguidos en la misma pantalla, uno por tiempo, con cambio deslizante."""
     n = int(t / d) % len(fs); u = (t % d); p = expo(min(1, u / .24)); c.save(); c.translate(0, -HH * p); fs[n - 1](c, u + d) if t >= d else None; c.restore(); c.save(); c.translate(0, HH * (1 - p) if t >= d else 0); fs[n](c, u); c.restore()
-def turno(c, t, fs, d=.5): fs[int((t + 1e-6) / d) % len(fs)](c, 0)          # cambio directo, sin deslizar: para los logos
+def turno(c, t, fs, d=.5): fs[int((round(t * FPS) / FPS + 1e-6) / d) % len(fs)](c, 0)          # cambio directo, sin deslizar: para los logos
 MUESTRA = [lambda c, u, k=k: creativa(c, k, u) for k in range(4)]; CLIS = [lambda c, u, k=k: cliente(c, k, u + .25) for k in range(5)]
 
 def doble(c, l1, l2, y, size, t, a, paso=.022, s2=None):
