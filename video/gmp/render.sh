@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Anuncio de Global Media Partners.  Uso: [KEYS=cuadros GTX=texturas PYTHON=python3] ./render.sh [salida]   (requisitos: ../financiamiento/requirements.txt, ffmpeg, fluidsynth)
 set -euo pipefail
-cd "$(dirname "$0")"; OUT="$(realpath -m "${1:-out}")"; PY="${PYTHON:-python3}"; export KEYS="${KEYS:-$PWD/cuadros}"; GTX="${GTX:-$PWD/texturas}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT; mkdir -p "$OUT"
+cd "$(dirname "$0")"; OUT="$(realpath -m "${1:-out}")"; PY="${PYTHON:-python3}"; export GTX KEYS="${KEYS:-$PWD/cuadros}"; GTX="${GTX:-$PWD/texturas}"; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT; mkdir -p "$OUT"
 [ -f "$GTX/logo.png" ] || "$PY" base.py "$GTX"
-for e in heroe fila; do "$PY" totem3d.py $e "$GTX" "$KEYS" 0 89 --res 56 --spp 10 > /dev/null; done      # se salta los cuadros que ya existen
+for e in heroe fila; do [ -f "$KEYS/$e.json" ] || "$PY" totem3d.py $e "$GTX" "$KEYS" 0 89 --esquinas > /dev/null; "$PY" totem3d.py $e "$GTX" "$KEYS" 0 89 --res 56 --spp 10 > /dev/null; done      # se salta los cuadros que ya existen
 for k in 0 1 2 3; do
-  "$PY" -c "import anuncio_gmp as a,stage;stage.render(a.scene,'$W/$k.mp4',24,1080,1920,30,a.samples,.5,14,$((k*180)),$((k*180+180)),threads=1)" & pids[$k]=$!
+  "$PY" -c "import anuncio_gmp as a,stage;stage.render(a.scene,'$W/$k.mp4',30,1080,1920,30,a.samples,.5,14,$((k*225)),$((k*225+225)),threads=1)" & pids[$k]=$!
 done
 for p in "${pids[@]}"; do wait "$p"; done
 printf "file '%s'\n" "$W"/{0,1,2,3}.mp4 > "$W/l.txt"

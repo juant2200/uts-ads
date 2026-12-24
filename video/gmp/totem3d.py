@@ -3,7 +3,7 @@ import argparse, math
 from pathlib import Path
 import bpy
 ap = argparse.ArgumentParser(); [ap.add_argument(n) for n in ("escena", "tex", "out")]; ap.add_argument("ini", type=int); ap.add_argument("fin", type=int)
-ap.add_argument("--paso", type=int, default=1); ap.add_argument("--res", type=int, default=60); ap.add_argument("--spp", type=int, default=16); A = ap.parse_args()
+ap.add_argument("--esquinas", action="store_true"); ap.add_argument("--paso", type=int, default=1); ap.add_argument("--res", type=int, default=60); ap.add_argument("--spp", type=int, default=16); A = ap.parse_args()
 TEX = Path(A.tex).resolve(); OUT = Path(A.out).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def lin(c): return tuple(((v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4) for v in c) + (1,)
@@ -52,9 +52,10 @@ def facetas(w, h, m0, g, loc, lado, semilla):
                 o = malla([((u, 0, v) if lado == "f" else (0, u, v)) for u, v in t], [(0, 1, 2)], r.choice(TONOS), g); o.location = loc
 TONOS = [mat("az" + str(n), c, .22, 0, .9) for n, c in enumerate(((6, 30, 140), (10, 48, 186), (14, 66, 214), (22, 92, 232), (8, 38, 160), (34, 112, 240)))]
 def columna(g, x, y, w, d, z0, z1, sem=1): caja(w, d, z1 - z0, AZUL, g, (x, y, (z0 + z1) / 2), .006); facetas(w, z1 - z0, AZUL, g, (x, y - d / 2 - .002, z0), "f", sem); [facetas(d, z1 - z0, AZUL, g, (x + s * (w / 2 + .002), y, z0), "l", sem + 5 + s) for s in (-1, 1)]
+PANT = []
 def kiosco(g, tex, k):
     """Pantalla GMP: cuerpo negro de esquinas redondas, pantalla arriba y logo abajo."""
-    caja(.98, .26, 2.12, NEGRO, g, (0, 0, 1.25), .035, 5); caja(1.04, .36, .09, NEGRO, g, (0, -.02, .215), .012); caja(.80, .02, 1.40, BISEL, g, (0, -.126, 1.52), .006); m, t = imagen(tex, k); plano(.762, 1.355, m, g, (0, -.1375, 1.52)); l, _ = imagen(TEX / "logo.png", 1.0, True); plano(.70, .245, l, g, (0, -.1315, .60)); return m, t
+    caja(.98, .26, 2.12, NEGRO, g, (0, 0, 1.25), .035, 5); caja(1.04, .36, .09, NEGRO, g, (0, -.02, .215), .012); caja(.80, .02, 1.40, BISEL, g, (0, -.126, 1.52), .006); m, t = imagen(tex, k); PANT.append(plano(.762, 1.355, m, g, (0, -.1375, 1.52))); l, _ = imagen(TEX / "logo.png", 1.0, True); plano(.70, .245, l, g, (0, -.1315, .60)); return m, t
 def dispensador(g, y):
     caja(.86, .92, 1.86, GRIS, g, (0, y, 1.09), .03); caja(.98, 1.04, .13, BLANCO, g, (0, y, 2.06), .02); caja(.80, .80, .05, ACERO, g, (0, y, .19), .01)
     for s in (-1, 1):
@@ -109,11 +110,15 @@ def fila():
     ambiente(); T_ = [isla(TEX / f"tema{n}.png", x, y, k, conos=n < 2)[0] for n, x, y, k in ((0, .9, 0, 2), (1, -3.6, 3.6, 1), (3, -8.1, 7.2, 4), (2, .9, 8.6, 3))]; c = camara(30)
     def f(i):
         for k, m in enumerate(T_): j = i - 3 - 6 * k; fuerza(m).default_value = 0 if j < 0 else 1.05 * (1 if j > 5 or j % 2 == 0 else .3)
-        p = suave(i / 89); apunta(c, (-1.3 + 1.0 * p, -6.5 + 1.2 * p, 1.15 + .75 * p), (-.62 + .30 * p, 1.5, 1.86 - .1 * p), (.5, .2, 1.5), 5)
+        p = suave(i / 89); apunta(c, (-1.3 + 1.0 * p, -6.5 + 1.2 * p, 1.15 + .75 * p), (-.02 + .16 * p, 1.5, 1.86 - .1 * p), (.5, .2, 1.5), 5)
     return f
 f = dict(heroe=heroe, fila=fila)[A.escena]()
 r = sc.render; r.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .06; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.denoising_prefilter = "FAST"; cy.max_bounces = 4; cy.glossy_bounces = 3; cy.diffuse_bounces = 2; cy.transparent_max_bounces = 6; cy.sample_clamp_indirect = 3; cy.caustics_reflective = cy.caustics_refractive = False
 r.use_persistent_data = True; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, A.res; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGB"; r.image_settings.compression = 20; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .25
+if A.esquinas:                               # solo guarda dónde cae cada pantalla en cada cuadro, para proyectar contenido nítido en el montaje
+    import json; from bpy_extras.object_utils import world_to_camera_view as wc; from mathutils import Vector; R = []
+    for i in range(A.ini, A.fin + 1): f(i); bpy.context.view_layer.update(); R.append([[[round(p.x * 1080, 2), round((1 - p.y) * 1920, 2)] for p in (wc(sc, sc.camera, o.matrix_world @ Vector(v)) for v in ((-.5, .5, 0), (.5, .5, 0), (.5, -.5, 0), (-.5, -.5, 0)))] for o in PANT])
+    (OUT / f"{A.escena}.json").write_text(json.dumps(R)); raise SystemExit
 for i in range(A.ini, A.fin + 1, A.paso):
     d = OUT / f"{A.escena}_{i:04d}.png"
     if d.exists(): continue
