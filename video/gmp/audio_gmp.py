@@ -16,7 +16,7 @@ for k, t in enumerate((3.13, 3.2, 3.33)): put(fx, click(900 + 500 * k), t, .2)
 ritmo(6, 6.99); tema(6, 6.99, .9, False); put(fx, click(1500), 7.0, .5); golpetazo(7.25, ALTO(3), .35)          # 6–9: toque en «saltar», corte y rompe
 eh(7.25, 57, .4, 1.3); put(fx, fuera(.5), 7.45, .3); ritmo(7.5, 8.75); tema(7.5, 8.75); redoble(8.5, 8.95, 7)
 ritmo(9, 14.75); tema(9, 14.75); put(fx, riser(.9), 9.2, .16); put(fx, fuera(.6), 9.95, .34)          # 9–15: día/noche y público
-for k in range(18): put(fx, click(1300 + 60 * k), 9.2 + .055 * k, .10)
+for k in range(24): put(fx, click(1300 + 45 * k), 9.2 + .042 * k, .10)
 for k in range(4): toca("pagos", 9, 81 + (0, 3, 5, 10)[k], 12.3 + .25 * k, .3, 104)
 put(fx, riser(1.2), 13.75, .24); redoble(14, 14.9, 14)
 ritmo(15, 17.5); tema(15, 17.5, 1.05); [put(fx, click(800 + 250 * k), 15.1 + .2 * k, .22) for k in range(5)]; put(fx, riser(1.0), 16.95, .26); redoble(17, 17.9, 14)

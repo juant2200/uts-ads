@@ -11,13 +11,13 @@ def cab(c, H, l1, l2, s1, s2, sub=None):
     if sub: text(c, sub, 540, y + s2 * 1.12 + 66, 32, WHITE, 1, "Medium")
 def p1(c, H): c.save(); c.translate(0, 60 if H > 1500 else -330); toma3(c, "fila", 88, 1.12); c.restore(); cab(c, H, "PUBLICIDAD QUE", "IMPULSA TU NEGOCIO", 90, 82)
 def p2(c, H): a = H > 1500; base_foto(c, H, 5, 0, 425 if a else 484, 610, 1.62 if a else 1.13, 1110 if a else 790); cab(c, H, "TU CLIENTE ESTÁ", "FRENTE A LA PANTALLA", 88, 76, "Mientras llena el tanque, tiene de 2 a 4 minutos para verla.")
-def p3(c, H): a = H > 1500; base_foto(c, H, 6, 2, 470, 690, 1.62 if a else 1.24, 1120 if a else 800); cab(c, H, "ENCENDIDAS", "18 HORAS AL DÍA", 104, 100, "Tu marca se ve de día y de noche.")
+def p3(c, H): a = H > 1500; base_foto(c, H, 6, 2, 470, 690, 1.62 if a else 1.24, 1120 if a else 800); cab(c, H, "ENCENDIDAS", "24 HORAS AL DÍA", 104, 100, "Tu marca se ve de día y de noche.")
 def p4(c, H):
     a = H > 1500; base_foto(c, H, 4, 1, 400 if a else 438, 650, 1.62 if a else 1.24, 1130 if a else 745); cab(c, H, "ESTAMOS EN", "UNITED PETROLEUM", 96, 90); y = H - 280; sombra(c, H - 620, H - 260, 210); pastilla(c, "Punta Cana", 306, y, 9, 0, 46, True, "lugar"); pastilla(c, "El Higüero", 774, y, 9, 0, 46, True, "lugar")
 def p5(c, H):
     a = H > 1500; base_foto(c, H, 6, 0, 480, 640, 1.62, 960 if a else 700); c.drawRect(sk.Rect.MakeWH(W, HH), paint((3, 8, 20), .45)); cab(c, H, "NADIE SE SALTA", "TU ANUNCIO.", 100 if a else 92, 118 if a else 104); y0, dy, h = (700, 250, 212) if a else (460, 224, 196)
-    for k, (ic, s, d) in enumerate((("reloj", "De 2 a 4 minutos", "frente a la pantalla, mientras llena el tanque"), ("sol", "Encendidas 18 horas al día", "tu marca se ve de día y de noche"), ("gente", "El público que buscas", "turistas, transporte turístico, taxis y la zona"))): y = y0 + dy * k; m = y + h / 2; tarjeta(c, 80, y, 920, h, 1, 34); c.drawCircle(196, m, 62, paint(AZ)); icono(c, ic, 196, m, 74); text(c, s, 296, m - 10, 48, WHITE, 1, "Bold", 0); text(c, d, 296, m + 44, 30, GRISC, 1, "Medium", 0)
-PUB = (("1-impulsa", p1), ("2-frente-a-la-pantalla", p2), ("3-18-horas", p3), ("4-estaciones", p4), ("5-razones", p5))
+    for k, (ic, s, d) in enumerate((("reloj", "De 2 a 4 minutos", "frente a la pantalla, mientras llena el tanque"), ("sol", "Encendidas 24 horas al día", "tu marca se ve de día y de noche"), ("gente", "El público que buscas", "turistas, transporte turístico, taxis y la zona"))): y = y0 + dy * k; m = y + h / 2; tarjeta(c, 80, y, 920, h, 1, 34); c.drawCircle(196, m, 62, paint(AZ)); icono(c, ic, 196, m, 74); text(c, s, 296, m - 10, 48, WHITE, 1, "Bold", 0); text(c, d, 296, m + 44, 30, GRISC, 1, "Medium", 0)
+PUB = (("1-impulsa", p1), ("2-frente-a-la-pantalla", p2), ("3-24-horas", p3), ("4-estaciones", p4), ("5-razones", p5))
 def arte(f, H): s = sk.Surface.MakeRaster(sk.ImageInfo.Make(W, H, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType)); c = s.getCanvas(); c.clear(sk.ColorBLACK); f(c, H); pie(c, H); return Image.fromarray(s.makeImageSnapshot().toarray(colorType=sk.kRGBA_8888_ColorType)).convert("RGB")
 if __name__ == "__main__":
     o = Path(sys.argv[1]); o.mkdir(parents=True, exist_ok=True); hoja = Image.new("RGB", (5 * 440, 1340))

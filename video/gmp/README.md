@@ -12,4 +12,4 @@ Video vertical de 24 s (1080x1920, 30 fps, MP4) y cinco publicaciones JPG en 108
 | `render.sh` | Genera todo en `out/` |
 
 Las fotos `assets/estacion-*.webp` son material de GMP. Poppins y Michroma tienen licencia OFL.
-Los datos (2 a 4 minutos, 18 horas al día, tipo de público) salen de la publicación «¿Por qué anunciarte en pantallas?» de GMP.
+Los datos (2 a 4 minutos, tipo de público) salen de la publicación «¿Por qué anunciarte en pantallas?» de GMP. Esa publicación dice 18 horas al día; aquí se usa 24 por indicación del cliente.
