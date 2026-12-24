@@ -37,7 +37,8 @@ def neon(c, q, t, a, dur=.6, w=7):
     for ww, al, bl, col in ((w * 5, .55, 22, AZ), (w * 2, .8, 6, AZ), (w, 1, 0, (190, 228, 255))):
         pt = paint(col, al * la, Style=sk.Paint.kStroke_Style, StrokeWidth=ww, StrokeJoin=sk.Paint.kRound_Join, StrokeCap=sk.Paint.kRound_Cap)
         if bl: pt.setMaskFilter(sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, bl))
-        if k < 1: pt.setPathEffect(sk.TrimPathEffect.Make(0, k))
+        e = sk.TrimPathEffect.Make(0, k) if k < 1 else None          # Skia devuelve None cuando el recorte es casi nulo o casi total
+        if e is not None: pt.setPathEffect(e)
         c.drawPath(p, pt)
 def golpe(t, f=.035): return 1 + f * np.exp(-((t * 2) % 1) * 5)          # la cámara empuja en cada tiempo (120 bpm)
 def quad_foto(k, cx, cy, z): return [(540 + (x - cx) * z, 960 + (y - cy) * z) for x, y in FOTOS[k]]
