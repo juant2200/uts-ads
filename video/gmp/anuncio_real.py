@@ -3,7 +3,7 @@ from anuncio_gmp import *
 import anuncio_gmp as ag
 def plano(c, k, u, cx0, cx1=None, z0=1.0, z1=1.05, dib=None, y=.5):
     """Foto a pantalla completa con cámara lenta; nunca deja ver el borde."""
-    im = foto(k); w, h = im.width() / 2, im.height() / 2; base = max(W / w, HH / h); z = base * mix(z0, z1, u); mx, my = 540 / z, 960 / z; estacion(c, k, min(w - mx, max(mx, mix(cx0, cx0 if cx1 is None else cx1, u))), min(h - my, max(my, h * y)), z, dib)
+    im = foto(k); w, h = im.width() / 2, im.height() / 2; base = max(W / (w - 10), HH / h)          # deja fuera la raya verde del borde de algunas fotos; z = base * mix(z0, z1, u); mx, my = 540 / z, 960 / z; estacion(c, k, min(w - 5 - mx, max(mx + 5, mix(cx0, cx0 if cx1 is None else cx1, u))), min(h - my, max(my, h * y)), z, dib)
 def pie_suave(c, y0=1180, a=236): p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, y0), (0, HH)], [sk.Color(2, 5, 12, 0), sk.Color(2, 5, 12, int(a * .82)), sk.Color(2, 5, 12, a)], [0, .52, 1])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
 def linea(c, s, y, size, t, a, col=WHITE, face="SemiBold", x=84):
     o = phase(t, a, a + .28); q = arrive(t, a, a + .5)

@@ -5,8 +5,8 @@ import unicodedata, re
 BAJO = {"cargex": 1100, "imagine": 956, "sunrise": 977, "lendian": 938, "jjms": 909, 5: 831, 4: 803, 6: 752}          # borde inferior de la pantalla en cada foto
 def foto_fija(c, H, k, cx, dib=None, hasta=1150):
     """Foto entera en 1920; en 1350 se recorta en alto con la pantalla completa a la vista."""
-    im = foto(k); w, h = im.width() / 2, im.height() / 2; z = max(W / w, H / h); arriba = 0 if H > 1500 else min(max(0, BAJO[k] * z - hasta), h * z - H); mx = 540 / z
-    c.save(); c.translate(0, -arriba); estacion(c, k, min(w - mx, max(mx, cx)), 960 / z, z, dib); c.restore()
+    im = foto(k); w, h = im.width() / 2, im.height() / 2; z = max(W / (w - 10), H / h); arriba = 0 if H > 1500 else min(max(0, BAJO[k] * z - hasta), h * z - H); mx = 540 / z
+    c.save(); c.translate(0, -arriba); estacion(c, k, min(w - 5 - mx, max(mx + 5, cx)), 960 / z, z, dib); c.restore()
 def cierre(c, H, y0): p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, y0), (0, H)], [sk.Color(2, 5, 12, 0), sk.Color(2, 5, 12, 205), sk.Color(2, 5, 12, 242)], [0, .5, 1])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
 def fila(c, H): c.drawRect(sk.Rect.MakeXYWH(84, H - 116, 912, 2), paint(WHITE, .25)); text(c, "Cotiza tu espacio", 84, H - 58, 34, WHITE, 1, "SemiBold", 0); w = ink("@globalmedia.rd", 34, "SemiBold").path.computeTightBounds().width(); text(c, "@globalmedia.rd", 996 - w, H - 58, 34, CEL, 1, "SemiBold", 0)
 def general(k, cx, l1, l2, subs):
