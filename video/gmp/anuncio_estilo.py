@@ -12,6 +12,23 @@ def arte(c, n):
     p = G / f"assets/clientes/limpio-{n}.jpg"
     if p.exists(): c.drawImageRect(pieza(p.name), sk.Rect.MakeWH(W, HH), SO)
     else: arte_cliente(c, n)
+@lru_cache(1)
+def _facetas():
+    """Fondo azul del diseño TU MARCA: degradado con triángulos, como la columna de la estación."""
+    R = np.random.default_rng(7); L = []
+    for j in range(9):
+        for i in range(6):
+            x, y = i * 216 - 108 * (j % 2), j * 240
+            for tri in (((x, y), (x + 216, y), (x + 108, y + 240)), ((x + 216, y), (x + 324, y + 240), (x + 108, y + 240))): L.append((tri, float(R.uniform(-.13, .15))))
+    return L
+def creativa(c, k, t=1.0, pie=True):
+    """TU MARCA AQUÍ: logo de GMP arriba y TU MARCA enorme sobre un bloque blanco."""
+    p = sk.Paint(); p.setShader(grad([(0, 132, 255), (0, 62, 190), (2, 22, 84)], (200, 0), (880, HH))); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+    for tri, v in _facetas(): m = sk.Path(); m.moveTo(*tri[0]); m.lineTo(*tri[1]); m.lineTo(*tri[2]); m.close(); c.drawPath(m, paint(WHITE if v > 0 else (0, 10, 50), abs(v)))
+    logo_gmp(c, 540, 300, 720, WHITE, 1); an = lambda q, s: ink(q, s, "ExtraBold").path.computeTightBounds().width(); s1 = 100 * 640 / an("TU", 100); s2 = 100 * 850 / an("MARCA", 100); s1 = min(s1, 330)
+    c.drawRRect(rr(50, 540, 980, 730, 56), paint(WHITE)); text(c, "TU", 540, 540 + 90 + s1 * .70, s1, (0, 92, 224), 1, "ExtraBold"); text(c, "MARCA", 540, 1270 - 100, s2, (3, 22, 74), 1, "ExtraBold")
+    text(c, "AQUÍ", 540, 1590, 250, WHITE, 1, "ExtraBold")
+    if pie: c.drawRRect(rr(190, 1690, 700, 116, 58), paint((3, 22, 74))); text(c, "@globalmedia.rd", 540, 1768, 60, WHITE, 1, "Bold")
 marca = lambda t: (lambda c: creativa(c, 0, t)); rota = lambda t, L, d: (lambda c: arte(c, L[int((round(t * FPS) / FPS + 1e-6) / d) % len(L)]))
 def e_tanque(c, t, i):
     p = suave(phase(t, 0, 3)); tomaf(c, "noche", mix(400, 345, p), mix(940, 850, p), mix(1.42, 1.95, p) * pulso(t, 0), marca(t)); sombra(c, 1080, 1500); sombra(c, 0, 330, 170, True); doble(c, "TU CLIENTE LLENA", "EL TANQUE…", 1490, 98, t, .1, s2=132)
@@ -22,7 +39,7 @@ def e_salta(c, t, i):
     """Alguien intenta saltar el anuncio: el botón se rompe y el anuncio sigue."""
     v = phase(t, 1.35, 1.95) ** 1.8; e = suave(phase(t, 0, 3))
     def pant(c):
-        creativa(c, 0, t); o = phase(t, .15, .27); u = 1 - .10 * np.sin(np.pi * phase(t, .98, 1.16)); g = 9 * np.sin(phase(t, 1.12, 1.45) * 28) * (1 - phase(t, 1.12, 1.45)); c.save(); c.translate(720 + 120 * v, 1745 + 700 * v + g); c.rotate(38 * v); c.scale(u, u); a = o * (1 - phase(v, .7, 1))
+        creativa(c, 0, t, False); o = phase(t, .15, .27); u = 1 - .10 * np.sin(np.pi * phase(t, .98, 1.16)); g = 9 * np.sin(phase(t, 1.12, 1.45) * 28) * (1 - phase(t, 1.12, 1.45)); c.save(); c.translate(720 + 120 * v, 1745 + 700 * v + g); c.rotate(38 * v); c.scale(u, u); a = o * (1 - phase(v, .7, 1))
         c.drawRRect(rr(-300, -90, 600, 180, 26), paint((10, 12, 18), .92 * a)); c.drawRRect(rr(-298, -88, 596, 176, 24), paint(WHITE, .6 * a, Style=sk.Paint.kStroke_Style, StrokeWidth=4)); text(c, "Saltar anuncio", 0, 24, 70, WHITE, a, "SemiBold"); k = arrive(t, 1.16, 1.32)
         if k > 0: c.drawLine(-330, 80, -330 + 660 * k, 80 - 160 * k, paint((255, 64, 70), a, StrokeWidth=22, StrokeCap=sk.Paint.kRound_Cap))
         c.restore()

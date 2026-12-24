@@ -63,4 +63,5 @@ if __name__ == "__main__":
     o = Path(sys.argv[1]); (o / "clientes").mkdir(parents=True, exist_ok=True); hojas = {H: Image.new("RGB", (8 * 300, 2 * (H * 292 // 1080 + 8))) for H in (1350, 1920)}
     for n, (nom, f) in enumerate(PUB):
         for H, hoja in hojas.items(): im = pinta(f, H); im.save(o / f"{nom}-1080x{H}.jpg", quality=95, subsampling=0, dpi=(72, 72)); q = im.resize((292, H * 292 // 1080), 1); hoja.paste(q, (n % 8 * 300, n // 8 * (q.height + 8)))
+    pinta(lambda c, H: creativa(c, 0), 1920).save(o / "gmp-tu-marca-aqui-1080x1920.jpg", quality=95, subsampling=0, dpi=(72, 72))          # el diseño suelto, para las pantallas
     [h.save(p) for h, p in zip(hojas.values(), sys.argv[2:])]
