@@ -12,7 +12,7 @@ def prepara(n, D):
     e = lambda p, d: [(p[0][0] - d, p[0][1] - d), (p[1][0] + d, p[1][1] - d), (p[2][0] + d, p[2][1] + d), (p[3][0] - d, p[3][1] + d)]; m = masc(e(v, 11), 1); a = a * (1 - m) + np.float32([10, 9, 9]) * m
     a = np.clip(a, 0, 255).astype("u1"); t = cv2.GaussianBlur(a[:ALTO][::-1], (0, 0), 26); r = np.linspace(0, 1, ALTO)[:, None, None]; sup = a[:ALTO][::-1]; a = np.vstack([sup * r ** 3 + t * (1 - r ** 3), a]).astype("u1")
     v = [(x, y + ALTO) for x, y in v]; s = sk.Surface.MakeRaster(sk.ImageInfo.Make(w, h + ALTO, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType)); c = s.getCanvas(); c.drawImage(sk.Image.fromarray(np.ascontiguousarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGBA)), sk.kRGBA_8888_ColorType), 0, 0)
-    M = sk.Matrix(); M.setPolyToPoly([sk.Point(0, 0), sk.Point(W, 0), sk.Point(W, HH), sk.Point(0, HH)], [sk.Point(*p) for p in v]); c.concat(M); logo_gmp(c, 540, 2330, 800, (226, 230, 240), 1)
+    M = sk.Matrix(); M.setPolyToPoly([sk.Point(0, 0), sk.Point(W, 0), sk.Point(W, HH), sk.Point(0, HH)], [sk.Point(*p) for p in v]); c.concat(M); cv2.imwrite(str(G / f"assets/escenas/{n}-liso.jpg"), a, [cv2.IMWRITE_JPEG_QUALITY, 94]); logo_gmp(c, 540, 2330, 800, (226, 230, 240), 1)
     o = cv2.cvtColor(s.makeImageSnapshot().toarray(colorType=sk.kRGBA_8888_ColorType), cv2.COLOR_RGBA2BGR); cv2.imwrite(str(G / f"assets/escenas/{n}.jpg"), o, [cv2.IMWRITE_JPEG_QUALITY, 94]); print(n, o.shape, [(round(float(x) / 2, 1), round(float(y) / 2, 1)) for x, y in v]); return v
 def limpia():
     """Diseños sacados de fotos de pantallas: se quitan reflejos y velos grises para que se vean como el arte original."""
