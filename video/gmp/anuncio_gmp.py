@@ -25,10 +25,11 @@ def cuadro3(e, i):
     g = cv2.GaussianBlur(cv2.resize(np.maximum(a.astype("i2") - 120, 0).astype("u1"), (270, 480)), (0, 0), 9); a = cv2.addWeighted(a, 1, cv2.resize(g, (W, HH)), .38, 0)          # resplandor de los neones
     return sk.Image.fromarray(np.ascontiguousarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGBA)), sk.kRGBA_8888_ColorType)
 def toma3(c, e, i, z=1.0): c.save(); c.translate(540, 960); c.scale(z, z); c.translate(-540, -960); c.drawImage(cuadro3(e, max(0, i)), 0, 0); c.restore()
-def en_quad(c, q, f, a=1.0):
+def en_quad(c, q, f, a=1.0, cristal=True):
     """Dibuja f (lienzo 1080x1920) dentro del cuadrilátero q, con un reflejo suave de cristal."""
     m = sk.Matrix(); m.setPolyToPoly([sk.Point(0, 0), sk.Point(W, 0), sk.Point(W, HH), sk.Point(0, HH)], [sk.Point(*p) for p in q]); c.save(); c.concat(m); c.clipRect(sk.Rect.MakeWH(W, HH), True); c.saveLayer(sk.Rect.MakeWH(W, HH), paint(NEGRO, a)); f(c)
-    p = sk.Paint(); p.setShader(grad([(255, 255, 255, 34), (255, 255, 255, 0)], (0, 0), (760, 900))); c.drawRect(sk.Rect.MakeWH(W, HH), p); c.restore(); c.restore()
+    if cristal: p = sk.Paint(); p.setShader(grad([(255, 255, 255, 34), (255, 255, 255, 0)], (0, 0), (760, 900))); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+    c.restore(); c.restore()
 def neon(c, q, t, a, dur=.6, w=7):
     """Contorno de luz que se dibuja alrededor de la pantalla y luego late con la música."""
     k = arrive(t, a, a + dur)
@@ -53,22 +54,17 @@ def logo_cliente(n):
 # clave, nombre, líneas, icono, colores, ¿logo sobre blanco?
 CLIENTES = (("grupo-puntacana", "Grupo Puntacana", ("GRUPO", "PUNTACANA"), "palma", [(0, 58, 92), (0, 132, 168), (118, 220, 214)]), ("united-petroleum", "United Petroleum", ("UNITED", "PETROLEUM"), "bomba", [(0, 60, 150), (0, 122, 214), (110, 200, 255)]),
             ("wendys", "Wendy's", ("WENDY'S",), "rest", [(120, 8, 20), (208, 24, 40), (244, 84, 70)]), ("vista-cana", "Vista Cana", ("VISTA", "CANA"), "casa", [(12, 74, 62), (22, 138, 104), (206, 190, 120)]), ("united-mobile", "United Mobile", ("UNITED", "MOBILE"), "movil", [(6, 14, 40), (10, 52, 140), (0, 138, 255)]))
-def cliente(c, k, t):
-    """Pantalla de un cliente: facetas en movimiento, tarjeta con su logo o nombre y destello."""
-    key, nom, ls, ic, g = CLIENTES[k]; L = logo_cliente(key); r = np.random.default_rng(k + 20); p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, 0), (1080, 1920)], [sk.Color(*x) for x in g])); c.drawRect(sk.Rect.MakeWH(W, HH), p); q = settle(t, .02, .5)
-    for n in range(24):
-        x, y, s = r.uniform(-100, 1180), r.uniform(-100, 2020), r.uniform(220, 560); a = r.uniform(0, 6.28) + t * r.uniform(-.25, .25); v = sk.Path(); [(v.lineTo if j else v.moveTo)(x + 60 * t * (1 if n % 2 else -1) + s * np.cos(a + j * 2.09), y + s * np.sin(a + j * 2.09)) for j in range(3)]; v.close(); c.drawPath(v, paint(WHITE if n % 2 else g[0], .11))
-    c.save(); c.translate(540, 900); c.scale(mix(.78, 1, q), mix(.78, 1, q))
-    if L is not None:
-        osc = key == "united-mobile"; c.drawRRect(rr(-490, -350, 980, 700, 70), paint((8, 12, 26) if osc else WHITE)); logo_en(c, L, 0, 0, 850)
+def cliente(c, k, t=0):
+    """Pantalla de un cliente: logo o nombre limpio y quieto, sin efectos."""
+    key, nom, ls, ic, g = CLIENTES[k]; L = logo_cliente(key); p = sk.Paint(); p.setShader(sk.GradientShader.MakeLinear([(0, 0), (0, 1920)], [sk.Color(*g[0]), sk.Color(*g[1])])); c.drawRect(sk.Rect.MakeWH(W, HH), p)
+    if L is not None: c.drawRect(sk.Rect.MakeWH(W, HH), paint((8, 12, 26) if key == "united-mobile" else WHITE)); logo_en(c, L, 540, 900, 920)
     else:
-        c.drawCircle(0, -300, 190, paint(WHITE)); icono(c, ic, 0, -300, 210, g[0], 1, 1.7); m = max(ink(l, 100, "ExtraBold").path.computeTightBounds().width() for l in ls); z = min(230, 100 * 900 / m)
-        for j, l in enumerate(ls): text(c, l, 0, 110 + z * 1.02 * j + (40 if len(ls) == 1 else 0), z, WHITE, 1, "ExtraBold")
-    c.restore(); x = mix(-900, 1900, phase(t, .25, .95)); p = sk.Paint(); p.setShader(grad([(255, 255, 255, 0), (255, 255, 255, 80), (255, 255, 255, 0)], (x - 220, -80), (x + 220, 80))); c.drawRect(sk.Rect.MakeWH(W, HH), p)
-    c.drawRRect(rr(190, 1580, 700, 120, 60), paint(WHITE, .18)); logo_gmp(c, 540, 1640, 230)
+        m = max(ink(l, 100, "ExtraBold").path.computeTightBounds().width() for l in ls); z = min(250, 100 * 920 / m)
+        for j, l in enumerate(ls): text(c, l, 540, 900 + z * (.36 + 1.05 * (j - (len(ls) - 1) / 2)), z, WHITE, 1, "ExtraBold")
 def ruleta(c, t, fs, d=.5):
     """Varios anuncios seguidos en la misma pantalla, uno por tiempo, con cambio deslizante."""
     n = int(t / d) % len(fs); u = (t % d); p = expo(min(1, u / .24)); c.save(); c.translate(0, -HH * p); fs[n - 1](c, u + d) if t >= d else None; c.restore(); c.save(); c.translate(0, HH * (1 - p) if t >= d else 0); fs[n](c, u); c.restore()
+def turno(c, t, fs, d=.5): fs[int((t + 1e-6) / d) % len(fs)](c, 0)          # cambio directo, sin deslizar: para los logos
 MUESTRA = [lambda c, u, k=k: creativa(c, k, u) for k in range(4)]; CLIS = [lambda c, u, k=k: cliente(c, k, u + .25) for k in range(5)]
 
 def doble(c, l1, l2, y, size, t, a, paso=.022, s2=None):
@@ -95,7 +91,7 @@ def g_tanque(c, t, i):
     doble(c, "TU CLIENTE LLENA", "EL TANQUE…", 1490, 98, t, .1, s2=132)
 def g_minutos(c, t, i):
     z = golpe(t, .022); toma3(c, "heroe", i, z)
-    if i >= 12: Q = quad3("heroe", i, 2, z); en_quad(c, Q, lambda c: ruleta(c, t - .4, CLIS[4:] + MUESTRA[1:] + MUESTRA[:1]), phase(t, .4, .5)); neon(c, Q, t, .55)
+    if i >= 12: Q = quad3("heroe", i, 2, z); en_quad(c, Q, lambda c: ruleta(c, t - .4, MUESTRA[1:] + MUESTRA[:1]), phase(t, .4, .5)); neon(c, Q, t, .55)
     sombra(c, 330, 760, 225, True); doble(c, "Y MIRA", "TU ANUNCIO.", 330, 120, t, .35, s2=134)
     if t > 1.0: q = settle(t, 1.0, 1.4); o = phase(t, 1, 1.1); sombra(c, 1450, 1800, int(200 * o)); text(c, "De 2 a 4 minutos frente a la pantalla", 540, 1700 + 30 * (1 - q), 47, WHITE, o, "SemiBold"); w = 760; c.drawRRect(rr(160, 1744, w, 10, 5), paint(WHITE, .22 * o)); c.drawRRect(rr(160, 1744, max(10, w * arrive(t, 1.1, 2.8)), 10, 5), paint(AZ, o))
 def proyecta(k, x, y):
@@ -137,7 +133,7 @@ TOMAS_CLI = ((5, 425, 560, 1.72), (6, 372, 640, 2.35), (4, 330, 640, 2.05), (5, 
 def g_clientes(c, t, i):
     """Un cliente cada 1.2 s, siempre en la pantalla del dispensador; la cámara barre de una bomba a otra."""
     n = min(4, int(t / DC)); u = t - n * DC
-    def plano_(n, u): k, cx, cy, z = TOMAS_CLI[n]; z *= (1 + .05 * u) * golpe(u, .04); estacion(c, k, cx, cy, z, lambda c: cliente(c, n, u)); neon(c, quad_foto(k, cx, cy, z), u, .12, .45)
+    def plano_(n, u): k, cx, cy, z = TOMAS_CLI[n]; z *= 1 + .03 * u; estacion(c, k, cx, cy, z, lambda c: cliente(c, n, u))
     e = expo(min(1, u / .26)) if n else 1; s = 1 if n % 2 else -1
     if e < 1: c.save(); c.translate(-W * e * s, 0); plano_(n - 1, u + DC); c.restore()
     c.save(); c.translate(W * (1 - e) * s, 0); plano_(n, u); c.restore()
@@ -145,13 +141,13 @@ def g_clientes(c, t, i):
     q = settle(u, .08, .5); o = phase(u, .08, .18); nom = CLIENTES[n][1]; c.save(); c.translate(540, 1640 + 60 * (1 - q)); text(c, nom, 0, 0, min(108, 108 * 900 / ink(nom, 108, "ExtraBold").path.computeTightBounds().width()), WHITE, o, "ExtraBold"); text(c, "en las pantallas de la estación", 0, 66, 40, CEL, o, "SemiBold"); c.restore()
     for k in range(5): x = 140 + 164 * k; c.drawRRect(rr(x, 1772, 144, 9, 4.5), paint(WHITE, .25)); v = phase(t, k * DC, (k + 1) * DC); v and c.drawRRect(rr(x, 1772, max(9, 144 * v), 9, 4.5), paint(AZ))
 def g_marca(c, t, i):
-    z = golpe(t, .022); toma3(c, "fila", i, z)
-    if i >= 9: en_quad(c, quad3("fila", i, 0, z), lambda c: ruleta(c, t - .3, CLIS), phase(t, .3, .4)); neon(c, quad3("fila", i, 0, z), t, .4, w=5)
-    if i >= 15: en_quad(c, quad3("fila", i, 1, z), lambda c: ruleta(c, t - .3, CLIS[2:] + CLIS[:2]), phase(t, .5, .6))
+    z = 1; toma3(c, "fila", i, z)
+    if i >= 9: en_quad(c, quad3("fila", i, 0, z), lambda c: turno(c, max(0, t - .5), CLIS), phase(t, .3, .4), False)
+    if i >= 15: en_quad(c, quad3("fila", i, 1, z), lambda c: turno(c, max(0, t - .5), CLIS[2:] + CLIS[:2]), phase(t, .5, .6), False)
     sombra(c, 330, 720, 238, True); doble(c, "EN LAS ESTACIONES", "UNITED PETROLEUM", 330, 92, t, .1, s2=94); sombra(c, 1420, 1760, 230)
     pastilla(c, "Punta Cana", 306, 1690, t, .9, 48, True, "lugar"); pastilla(c, "El Higüero", 774, 1690, t, 1.1, 48, True, "lugar")
 def g_fin(c, t, i):
-    d = sk.Paint(); d.setImageFilter(sk.ImageFilters.Blur(11, 11, sk.TileMode.kClamp)); c.saveLayer(sk.Rect.MakeWH(W, HH), d); estacion(c, 6, 480 + 10 * t, 640, 1.58 + .02 * t, lambda c: creativa(c, 0, t)); c.restore(); c.drawRect(sk.Rect.MakeWH(W, HH), paint((3, 9, 24), .66)); p = sk.Paint(); p.setShader(sk.GradientShader.MakeRadial((540, 1900), 1100, [sk.Color(0, 100, 230, 120), sk.Color(0, 100, 230, 0)])); c.drawRect(sk.Rect.MakeWH(W, HH), p); q = arrive(t, 0, .55); logo_gmp(c, 540, 470, 640 * mix(1.35, 1, q), WHITE, phase(t, 0, .2), 20 * (1 - q)); doble(c, "PUBLICIDAD QUE", "IMPULSA TU NEGOCIO", 830, 90, t, .5, s2=82)
+    d = sk.Paint(); d.setImageFilter(sk.ImageFilters.Blur(11, 11, sk.TileMode.kClamp)); c.saveLayer(sk.Rect.MakeWH(W, HH), d); estacion(c, 6, 480 + 10 * t, 640, 1.58 + .02 * t, lambda c: creativa(c, 0, t)); c.restore(); c.drawRect(sk.Rect.MakeWH(W, HH), paint((3, 9, 24), .66)); p = sk.Paint(); p.setShader(sk.GradientShader.MakeRadial((540, 1900), 1100, [sk.Color(0, 100, 230, 120), sk.Color(0, 100, 230, 0)])); c.drawRect(sk.Rect.MakeWH(W, HH), p); q = arrive(t, 0, .55); logo_gmp(c, 540, 470, 640); doble(c, "PUBLICIDAD QUE", "IMPULSA TU NEGOCIO", 830, 90, t, .5, s2=82)
     if t >= 1: s = mix(.8, 1, settle(t, 1, 1.45)) * (1 + .014 * np.sin(max(0, t - 1.5) * np.pi * 2)); o = phase(t, 1, 1.12); c.save(); c.translate(540, 1130); c.scale(s, s); c.drawRRect(rr(-400, -78, 800, 170, 85), paint((0, 110, 255), .45 * o, MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, 34))); c.drawRRect(rr(-400, -85, 800, 170, 85), paint(AZ, o)); c.drawRRect(rr(-399, -84, 798, 168, 84), paint(WHITE, .5 * o, Style=sk.Paint.kStroke_Style, StrokeWidth=2)); br = phase(t, 1.9, 2.6) if t < 3 else phase(t, 3.6, 4.3)
     if t >= 1:
         if 0 < br < 1: c.save(); c.clipRRect(rr(-400, -85, 800, 170, 85), True); x = mix(-560, 560, br); p = sk.Paint(); p.setShader(grad([(255, 255, 255, 0), (255, 255, 255, 110), (255, 255, 255, 0)], (x - 90, -30), (x + 90, 30))); c.drawPaint(p); c.restore()

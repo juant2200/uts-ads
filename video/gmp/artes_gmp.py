@@ -6,8 +6,8 @@ def pie(c, H):
     y = H - 190; c.drawRect(sk.Rect.MakeXYWH(0, y, W, 190), paint((2, 3, 6))); c.drawRect(sk.Rect.MakeXYWH(0, y, W, 4), paint(AZ)); c.drawRRect(rr(60, y + 50, 420, 94, 47), paint(AZ)); text(c, "COTIZA TU ESPACIO", 270, y + 110, 36, WHITE, 1, "ExtraBold")
     text(c, "Estaciones United Petroleum", 520, y + 64, 32, WHITE, 1, "Bold", 0); text(c, "Punta Cana  ·  El Higüero", 520, y + 106, 30, GRISC, 1, "Medium", 0); text(c, "@globalmedia.rd", 520, y + 152, 36, CEL, 1, "Bold", 0)
 def base_foto(c, H, k, tema, cx, cy, z, yc): c.save(); c.translate(0, yc - 960); estacion(c, k, cx, cy, z, (lambda c: creativa(c, tema)) if tema is not None else None); c.restore()
-def cab(c, H, l1, l2, s1, s2, sub=None):
-    a = H > 1500; y = 330 if a else 250; sombra(c, y - 40, y + (470 if a else 330), 255, True); logo_gmp(c, 540, 140 if a else 100, 250 if a else 220); doble(c, l1, l2, y, s1, 9, 0, s2=s2)
+def cab(c, H, l1, l2, s1, s2, sub=None, hasta=None):
+    a = H > 1500; y = 330 if a else 250; sombra(c, y - 40, y + (hasta or (470 if a else 330)), 255, True); logo_gmp(c, 540, 140 if a else 100, 250 if a else 220); doble(c, l1, l2, y, s1, 9, 0, s2=s2)
     if sub: text(c, sub, 540, y + s2 * 1.12 + 66, 32, WHITE, 1, "Medium")
 def p1(c, H): c.save(); c.translate(0, 60 if H > 1500 else -330); toma3(c, "fila", 88, 1.12); en_quad(c, quad3("fila", 88, 0, 1.12), lambda c: creativa(c, 0)); en_quad(c, quad3("fila", 88, 1, 1.12), lambda c: creativa(c, 1)); c.restore(); cab(c, H, "PUBLICIDAD QUE", "IMPULSA TU NEGOCIO", 90, 82)
 def p2(c, H): a = H > 1500; base_foto(c, H, 5, 0, 425 if a else 484, 610, 1.62 if a else 1.13, 1110 if a else 790); cab(c, H, "TU CLIENTE ESTÁ", "FRENTE A LA PANTALLA", 88, 76, "Mientras llena el tanque, tiene de 2 a 4 minutos para verla.")
@@ -27,7 +27,7 @@ def lista(c):
     for n in range(22): x, y, q, a = r.uniform(-100, 1180), r.uniform(-100, 2020), r.uniform(220, 560), r.uniform(0, 6.28); v = sk.Path(); [(v.lineTo if m else v.moveTo)(x + q * np.cos(a + m * 2.09), y + q * np.sin(a + m * 2.09)) for m in range(3)]; v.close(); c.drawPath(v, paint(WHITE, .07))
     for k in range(5): tarjeta_cliente(c, k, 90, 110 + 345 * k, 900, 310)
 def p6(c, H):
-    a = H > 1500; cx, cy, z, yc = (425, 610, 1.62, 1110) if a else (484, 610, 1.20, 800); c.save(); c.translate(0, yc - 960); estacion(c, 5, cx, cy, z, lista); neon(c, quad_foto(5, cx, cy, z), 9.0, 0, w=6); c.restore(); cab(c, H, "NUESTROS CLIENTES", "EN NUESTRAS PANTALLAS", 84, 72)
+    a = H > 1500; cx, cy, z, yc = (425, 610, 1.62, 1110) if a else (484, 610, 1.20, 800); c.save(); c.translate(0, yc - 960); estacion(c, 5, cx, cy, z, lista); c.restore(); cab(c, H, "NUESTROS CLIENTES", "EN NUESTRAS PANTALLAS", 84, 72, hasta=250 if a else 215)
 PUB = (("1-impulsa", p1), ("2-frente-a-la-pantalla", p2), ("3-24-horas", p3), ("4-estaciones", p4), ("5-razones", p5), ("6-clientes", p6))
 def arte(f, H): s = sk.Surface.MakeRaster(sk.ImageInfo.Make(W, H, sk.kRGBA_8888_ColorType, sk.kPremul_AlphaType)); c = s.getCanvas(); c.clear(sk.ColorBLACK); f(c, H); pie(c, H); return Image.fromarray(s.makeImageSnapshot().toarray(colorType=sk.kRGBA_8888_ColorType)).convert("RGB")
 if __name__ == "__main__":
