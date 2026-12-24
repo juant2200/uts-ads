@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; OUT="$(realpath -m "${1:-out}")"; PY="${PYTHON:-python3}";
 [ -f "$GTX/logo.png" ] || "$PY" base.py "$GTX"
 for e in heroe fila; do [ -f "$KEYS/$e.json" ] || "$PY" totem3d.py $e "$GTX" "$KEYS" 0 89 --esquinas > /dev/null; "$PY" totem3d.py $e "$GTX" "$KEYS" 0 89 --res 56 --spp 10 > /dev/null; done      # se salta los cuadros que ya existen
 for k in 0 1 2 3; do
-  "$PY" -c "import anuncio_gmp as a,stage;stage.render(a.scene,'$W/$k.mp4',30,1080,1920,30,a.samples,.5,14,$((k*225)),$((k*225+225)),threads=1)" & pids[$k]=$!
+  "$PY" -c "import anuncio_gmp as a,stage;stage.render(a.scene,'$W/$k.mp4',34,1080,1920,30,a.samples,.5,14,$((k*255)),$((k*255+255)),threads=1)" & pids[$k]=$!
 done
 for p in "${pids[@]}"; do wait "$p"; done
 printf "file '%s'\n" "$W"/{0,1,2,3}.mp4 > "$W/l.txt"

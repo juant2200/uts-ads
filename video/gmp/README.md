@@ -1,6 +1,6 @@
 # Anuncio de Global Media Partners (GMP)
 
-Video vertical de 30 s (1080x1920, 30 fps, MP4) y seis publicaciones JPG en 1080x1350 y 1080x1920, con el estilo de @globalmedia.rd. Las pantallas aparecen siempre en su lugar real: la isla del dispensador, en estaciones United Petroleum (Punta Cana y El Higüero).
+Video vertical de 34 s (1080x1920, 30 fps, MP4) y seis publicaciones JPG en 1080x1350 y 1080x1920, con el estilo de @globalmedia.rd. Las pantallas aparecen siempre en su lugar real: la isla del dispensador, en estaciones United Petroleum (Punta Cana y El Higüero).
 
 | Archivo | Qué hace |
 |---|---|
@@ -17,3 +17,9 @@ Los datos (2 a 4 minutos, tipo de público) salen de la publicación «¿Por qu�
 ## Logos de clientes
 
 Poner el PNG sin fondo en `assets/logos/` con el nombre `grupo-puntacana.png`, `wendys.png` o `vista-cana.png` y correr `render.sh`: reemplaza al nombre en letras en el video y en las publicaciones. `united-petroleum.png` se sacó de una foto pequeña; conviene cambiarlo por el original.
+
+## Clientes
+
+`clientes.py CARPETA_FOTOS` saca de las fotos reales los anuncios y logos originales de los clientes y los deja en `assets/clientes/`. El orden y el encuadre de cada uno están en `CLIENTES` (`anuncio_gmp.py`).
+
+Pantallas: 5 en estaciones United Petroleum, 4 en Punta Cana y 1 en El Higüero, Santo Domingo.
