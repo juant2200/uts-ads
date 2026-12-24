@@ -6,7 +6,7 @@ sys.argv = [sys.argv[0], sys.argv[1], "calle"]
 src = (Path(__file__).parent.parent / "financiamiento/audio.py").read_text().replace("DUR, B = 48000, 30, .5", "DUR, B = 48000, 32, .5"); assert "48000, 32" in src
 exec(compile(src[:src.index("# ---- Coro de calle")], "base", "exec"))
 N = 60 / 128; S = N / 4; C = N * 4                                             # negra, semicorchea y compás
-CORTES = [0, 1.5, 3, 4.5, 6, 7.5, 12.5, 14]                                    # compases donde cambia la escena (los clientes van de 7.5 a 12.5, uno cada 2 negras)
+CORTES = [0, 1.5, 3, 4.5, 6, 7.5, 12, 13.25, 14.75]                            # compases donde cambia la escena (los clientes van de 7.5 a 12, uno cada negra y media)
 RAIZ = (40, 40, 43, 45, 40, 40, 48, 47)                                        # medio compás cada una: Mi Mi Sol La | Mi Mi Do Si
 raiz = lambda t: RAIZ[int(t / (C / 2) + 1e-6) % 8]
 def kick(): t = T(.30); return np.tanh(3.2 * np.sin(2*np.pi*(48*t + 9*(1 - np.exp(-t*42)))) * np.exp(-t*8.5)) * .9 + .35 * filt(rng.normal(size=len(t)), 3000, "high") * np.exp(-t*300)
@@ -54,11 +54,13 @@ tecno(1.5, 4.25); riff(1.5, 4.25); bajeo(1.5, 4.25); arpegio(1.5, 4.25, 900, 260
 # 4.5: 24 horas — respiro electrónico; 6: el público
 tecno(4.5, 7.2); arpegio(4.5, 6, 600, 4200, 1.2); bajeo(4.5, 7.2); riff(5.5, 7.2); [put(fx, click(1200 + 45 * k), 4.5 * C + .2 + .042 * k, .09) for k in range(24)]; put(fx, riser(1.3), 7.5 * C - 1.35, .26); redoble(7, 7.47, 14)
 # 7.5: clientes — estribillo completo
-tecno(7.5, 12.25); riff(7.5, 12.25, True, 1.02); bajeo(7.5, 12.25, 1.05); himno(7.5, 12.25); arpegio(7.5, 12.25, 1200, 3600, .55); redoble(12.2, 12.47, 8)
-for k in range(10): t = (7.5 + k / 2) * C; put(fx, golpe(), t, .30); put(fx, fuera(.3), t - .13, .22)
-# 12.5: las estaciones; 14: cierre
-tecno(12.5, 13.75); riff(12.5, 13.75); bajeo(12.5, 13.75); himno(12.5, 13.75); redoble(13.6, 13.97, 12); put(fx, riser(1), 14 * C - 1.05, .24)
-tecno(14, 16); riff(14, 16); bajeo(14, 16); himno(14, 16, 1.05); arpegio(14, 16, 1500, 4200, .6); redoble(15.7, 15.97, 9); impacto(16 * C, .7); put(sub, b808(28, 1.4), 16 * C, .6); put(bat, kick(), 16 * C, 1)
+tecno(7.5, 11.75); riff(7.5, 11.75, True, 1.02); bajeo(7.5, 11.75, 1.05); himno(7.5, 11.75); arpegio(7.5, 11.75, 1200, 3600, .55); redoble(11.7, 11.97, 8)
+for k in range(12): t = (7.5 + k * .375) * C; put(fx, golpe(), t, .30); put(fx, fuera(.3), t - .13, .22)
+for k in range(4): put(fx, golpe(), (1.5 + k * .375) * C, .28)                  # tipos de negocio
+# 12: las estaciones; 13.25: tres pasos, un golpe por paso; 14.75: cierre
+tecno(12, 13); riff(12, 13); bajeo(12, 13); himno(12, 13); redoble(13, 13.22, 6)
+tecno(13.25, 14.5); bajeo(13.25, 14.5); arpegio(13.25, 14.75, 700, 4400, 1.1); riff(14, 14.5); [(put(fx, golpe(), (13.5 + k * .25) * C, .34), put(fx, click(1300 + 200 * k), (13.5 + k * .25) * C, .4)) for k in range(3)]; redoble(14.4, 14.72, 12); put(fx, riser(1), 14.75 * C - 1.05, .24)
+tecno(14.75, 16); riff(14.75, 16); bajeo(14.75, 16); himno(14.75, 16, 1.05); arpegio(14.75, 16, 1500, 4200, .6); redoble(15.7, 15.97, 9); impacto(16 * C, .7); put(sub, b808(28, 1.4), 16 * C, .6); put(bat, kick(), 16 * C, 1)
 for a in CORTES[1:]: impacto(a * C, .42); put(fx, fuera(), a * C - .2, .22)
 # ---- Mezcla ----
 duck = np.ones(L); t = T(.24); c = 1 - .55 * np.exp(-t * 16) * np.minimum(1, (.24 - t) / .04)
