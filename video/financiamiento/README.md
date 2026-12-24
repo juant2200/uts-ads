@@ -17,7 +17,7 @@ pip install -r requirements.txt
 ## Créditos
 - Wallpapers: originales, generados en `fondos.py`.
 - Equipos 3D: modelos ilustrativos propios inspirados en cada línea, sin logotipos ni fotos de los fabricantes. iPhone, iPad, MacBook, Galaxy, Samsung, Hyundai y TCL son marcas de sus dueños.
-- Música y efectos: originales, sintetizados en `audio.py`.
+- Música y efectos: originales, en `audio.py` (`audio.py salida.wav fiesta` o `calle`). Requiere `apt install fluidsynth fluid-soundfont-gm`; instrumentos FluidR3 GM de Frank Wen, licencia MIT.
 - Logo: extraído del banner de United Mobile (`logo.py`).
 - `vendor/`: módulos de [Cinetic Studio](https://github.com/Leonxlnx/cinetic), licencia MIT (`vendor/LICENSE.txt`).
 - Tipografía: Inter, SIL Open Font License 1.1.

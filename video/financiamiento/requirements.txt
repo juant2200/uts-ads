@@ -5,3 +5,4 @@ uharfbuzz
 pillow
 opencv-python-headless
 bpy
+mido
