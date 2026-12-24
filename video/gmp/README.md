@@ -25,3 +25,7 @@ Poner el PNG sin fondo en `assets/logos/` con el nombre `grupo-puntacana.png`, `
 Pantallas: 5 en estaciones United Petroleum, 4 en Punta Cana y 1 en El Higüero, Santo Domingo.
 
 `artes_clientes.py out/clientes` crea una publicación por cliente en 1080x1350 y 1080x1920.
+
+## Versión con fotos reales (la vigente)
+
+`render_real.sh` saca el video y las publicaciones con `anuncio_real.py` y `artes_reales.py`: fotos de las estaciones a pantalla completa, sin escenas 3D. Las fotos se mejoran con Real-ESRGAN (`mejora_ia.py` las deja en `assets/ia/`).

@@ -9,6 +9,8 @@ FOTOS = {4: ((112, 485), (258, 513), (253, 787), (102, 803)), 5: ((291, 291), (5
 @lru_cache(8)
 def foto(k):
     """Foto de la estación ampliada y con los bordes afinados."""
+    ia = G / f"assets/ia/{'unitedmobile' if k == 5 else k}.jpg"          # versión mejorada con IA (mejora_ia.py)
+    if ia.exists(): return sk.Image.fromarray(np.ascontiguousarray(cv2.cvtColor(cv2.imread(str(ia)), cv2.COLOR_BGR2RGBA)), sk.kRGBA_8888_ColorType).withDefaultMipmaps()
     a = cv2.imread(str(G / (f"assets/estacion-{k}.webp" if isinstance(k, int) else f"assets/clientes/foto-{k}.jpg"))); a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4); a = cv2.addWeighted(a, 1.5, cv2.GaussianBlur(a, (0, 0), 2.2), -.5, 0); a = cv2.addWeighted(a, 1.14, cv2.GaussianBlur(a, (0, 0), 60), -.14, 0)          # nitidez y contraste local
     h = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype('f4'); h[..., 1] = np.clip(h[..., 1] * 1.08, 0, 255); a = cv2.cvtColor(h.astype('u1'), cv2.COLOR_HSV2BGR)
     return sk.Image.fromarray(np.ascontiguousarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGBA)), sk.kRGBA_8888_ColorType).withDefaultMipmaps()
