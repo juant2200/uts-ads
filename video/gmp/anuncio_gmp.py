@@ -66,7 +66,7 @@ def g_horas(c, t, i):
     if q > 0:
         c.save(); m = sk.Path(); m.moveTo(xl + 70, 0); m.lineTo(1300, 0); m.lineTo(1300, HH); m.lineTo(xl - 70, HH); m.close(); c.clipPath(m, True); estacion(c, 6, 372 + 20 * p, 660, 1.75 + .12 * p, um); c.restore()
         for w, a in ((46, .28), (18, .6), (5, 1)): c.drawLine(xl + 70, -10, xl - 70, HH + 10, paint(CEL if w > 5 else WHITE, a, StrokeWidth=w, MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, w / 3)))
-    sombra(c, 0, 520, 220, True); sombra(c, 1130, 1420, 238); titulo(c, "ENCENDIDAS", 330, 118, t, .08, WHITE, face="ExtraBold", paso=.022); n = int(round(24 * arrive(t, .2, 1.3))); o = phase(t, .2, .35); text(c, f"{n}", 330, 1560, 300, CEL, o, "ExtraBold"); text(c, "horas", 520, 1470, 104, WHITE, o, "ExtraBold", 0); text(c, "al día", 520, 1574, 104, WHITE, o, "ExtraBold", 0)
+    sombra(c, 0, 520, 220, True); sombra(c, 1130, 1420, 238); titulo(c, "ENCENDIDAS", 330, 118, t, .08, WHITE, face="ExtraBold", paso=.022); n = int(round(24 * arrive(t, .2, 1.3))); o = phase(t, .2, .35); text(c, f"{n}", 312, 1560, 300, CEL, o, "ExtraBold"); text(c, "horas", 536, 1470, 104, WHITE, o, "ExtraBold", 0); text(c, "al día", 536, 1574, 104, WHITE, o, "ExtraBold", 0)
     pastilla(c, "De día", 350, 1712, t, .5, 42, q < .5, "sol"); pastilla(c, "y de noche", 716, 1712, t, .62, 42, q >= .5, "luna")
 GENTE = (("turista", "Turistas"), ("bus", "Transporte turístico"), ("taxi", "Taxis"), ("gente", "Gente de la zona"))
 def g_publico(c, t, i):
