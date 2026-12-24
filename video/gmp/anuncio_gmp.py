@@ -40,7 +40,7 @@ def neon(c, q, t, a, dur=.6, w=7):
         e = sk.TrimPathEffect.Make(0, k) if k < 1 else None          # Skia devuelve None cuando el recorte es casi nulo o casi total
         if e is not None: pt.setPathEffect(e)
         c.drawPath(p, pt)
-def golpe(t, f=.035): return 1 + f * np.exp(-((t * 2) % 1) * 5)          # la cámara empuja en cada tiempo (120 bpm)
+def golpe(t, f=.035): t = round(t * FPS) / FPS; return 1 + f * np.exp(-((t * 2 + 1e-6) % 1) * 5)          # la cámara empuja en cada tiempo (120 bpm); fijo dentro del cuadro para que no salga doble
 def quad_foto(k, cx, cy, z): return [(540 + (x - cx) * z, 960 + (y - cy) * z) for x, y in FOTOS[k]]
 def quad3(e, i, n, z=1.0): i = max(0, min(89, i)); return [(540 + (x - 540) * z, 960 + (y - 960) * z) for x, y in QUADS(e)[i][n]]
 @lru_cache(40)
@@ -163,7 +163,12 @@ b.TOMAS = ((0, g_tanque, False, ""), (2.5, g_minutos, False, "cruza"), (5.5, g_a
 b.s_fin = g_fin
 b.logo = lambda c, claro, y=112, w=236, a=1.0: logo_gmp(c, 540, 150, 230, WHITE, a)
 scene = b.scene
-def samples(t): return 12 if any(-.02 <= t - 16 - DC * k <= .24 for k in range(1, 5)) else b.samples(t)
+def samples(t):
+    """Más muestras donde algo se desliza (anuncios, tarjetas, clientes), para un barrido suave en vez de imágenes dobles."""
+    for a, z, d in ((2.9, 5.5, .5), (5.5, 8, .5), (11, 16, .5), (22.3, 25, .5)):
+        if a - .02 <= t <= z and ((t - a + .02) % d) < .27: return 14
+    if 13.7 <= t <= 14.8 or 9.3 <= t <= 9.95 or 16 - .02 <= t < 22 and (t - 16 + .02) % DC < .32: return 14
+    return b.samples(t)
 if __name__ == "__main__":
     from PIL import Image
     ts = [float(x) for x in sys.argv[2:]]; n = min(7, len(ts)); sheet = Image.new("RGB", (n * 360, -(-len(ts) // n) * 640))
