@@ -28,4 +28,4 @@ Pantallas: 5 en estaciones United Petroleum, 4 en Punta Cana y 1 en El Higüero,
 
 ## Versión con fotos reales (la vigente)
 
-`render_real.sh` saca el video y las publicaciones con `anuncio_real.py` y `artes_reales.py`: fotos de las estaciones a pantalla completa, sin escenas 3D. Las fotos se mejoran con Real-ESRGAN (`mejora_ia.py` las deja en `assets/ia/`).
+`render_real.sh` saca el video y las publicaciones con `anuncio_real.py` y `artes_reales.py`: fotos de las estaciones a pantalla completa, sin escenas 3D. Las fotos se mejoran con Real-ESRGAN (`mejora_ia.py` las deja en `assets/ia/`; después se corre `corrige_foto4.py`, que pone el anuncio bien escrito en la foto 4).
