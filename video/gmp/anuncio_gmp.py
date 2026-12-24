@@ -32,7 +32,7 @@ def en_quad(c, q, f, a=1.0):
 def neon(c, q, t, a, dur=.6, w=7):
     """Contorno de luz que se dibuja alrededor de la pantalla y luego late con la música."""
     k = arrive(t, a, a + dur)
-    if k <= 0: return
+    if k <= .01: return
     p = sk.Path(); g = 1.035; mx, my = np.mean([v[0] for v in q]), np.mean([v[1] for v in q]); P = [(mx + (x - mx) * (g + .02), my + (y - my) * g) for x, y in q]; p.moveTo(*P[0]); [p.lineTo(*v) for v in P[1:]]; p.close(); la = .65 + .35 * np.exp(-((t * 2) % 1) * 3)
     for ww, al, bl, col in ((w * 5, .55, 22, AZ), (w * 2, .8, 6, AZ), (w, 1, 0, (190, 228, 255))):
         pt = paint(col, al * la, Style=sk.Paint.kStroke_Style, StrokeWidth=ww, StrokeJoin=sk.Paint.kRound_Join, StrokeCap=sk.Paint.kRound_Cap)
